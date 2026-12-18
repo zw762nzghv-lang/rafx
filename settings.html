@@ -2,12 +2,12 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';})();</script>
+<script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';document.documentElement.dataset.primes=localStorage.getItem('rafx_prime_colors')==='off'?'off':'on';})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAF× — Ayarlar</title>
 <link rel="stylesheet" href="dist/style.min.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#d4f03c">
+<meta name="theme-color" content="#15110d">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <!-- Google Analytics -->
@@ -24,7 +24,7 @@
 <div class="settings-page">
 
   <header class="settings-header">
-    <a href="index.html" class="back-link"><span class="back-arrow">←</span> geri</a>
+    <a href="index.html" class="back-link" aria-label="Ana menüye dön"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
     <div class="game-logo">RAF<span class="x">×</span></div>
     <span class="settings-page-title">Ayarlar</span>
     <div class="header-spacer"></div>
@@ -50,30 +50,31 @@
           <div class="settings-row-label">Tema</div>
           <div class="settings-row-desc">Karanlık veya aydınlık arayüz</div>
         </div>
-        <label class="switch">
-          <input id="theme-toggle" type="checkbox">
-          <div class="slider round">
-            <div class="sun-moon">
-              <svg id="moon-dot-1" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="moon-dot-2" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="moon-dot-3" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="light-ray-1" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="light-ray-2" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="light-ray-3" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-1" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-2" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-3" class="cloud-dark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-4" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-5" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-              <svg id="cloud-6" class="cloud-light" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
-            </div>
-            <div class="stars">
-              <svg id="star-1" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-              <svg id="star-2" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-              <svg id="star-3" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-              <svg id="star-4" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
-            </div>
+        <label class="uiv-switch uiv-theme">
+          <input id="theme-toggle" type="checkbox" aria-label="Karanlık tema">
+          <span class="uiv-slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-row-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <rect x="2.5" y="2.5" width="6" height="6" rx="1"/>
+            <path d="M14.5 2.5 18 8.5h-7Z"/>
+            <circle cx="5.5" cy="14.5" r="3"/>
+            <path d="M12.3 11.5h4.4l2.2 3-2.2 3h-4.4l-2.2-3Z"/>
+          </svg>
+        </div>
+        <div class="settings-row-info">
+          <div class="settings-row-label">Renkli asallar</div>
+          <div class="settings-row-desc">Her asal kendi rengi ve şekliyle görünür</div>
+          <div class="prime-legend" aria-hidden="true">
+            <span class="num-chip" data-p="2">2</span><span class="num-chip" data-p="3">3</span><span class="num-chip" data-p="5">5</span><span class="num-chip" data-p="7">7</span><span class="num-chip" data-p="11">11</span><span class="num-chip" data-p="13">13</span><span class="num-chip" data-p="17">17</span><span class="num-chip" data-p="19">19</span>
           </div>
+        </div>
+        <label class="uiv-switch">
+          <input id="prime-toggle" type="checkbox" onchange="setPrimeColors(this.checked)" aria-label="Renkli asallar">
+          <span class="uiv-slider"></span>
         </label>
       </div>
 
@@ -101,7 +102,7 @@
         </div>
       </div>
 
-      <div class="settings-row">
+      <div class="settings-row settings-row-music" id="music-row">
         <div class="settings-row-icon">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 15V5l9-2v10"/>
@@ -111,15 +112,21 @@
         </div>
         <div class="settings-row-info">
           <div class="settings-row-label">Arka Plan Müziği</div>
-          <div class="settings-row-desc">0 = kapalı · 1–100 ses seviyesi</div>
+          <div class="settings-row-desc" id="music-desc">Kapalı</div>
         </div>
-        <div class="music-slider-wrap">
-          <input type="range" class="music-slider" id="music-slider" min="0" max="100" step="1" oninput="onMusicSlider(this.value)">
+        <button type="button" class="music-play-btn" id="music-play" aria-pressed="false" onclick="onMusicPlayToggle()">
+          <svg class="ic-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.3v11.4a.8.8 0 0 0 1.2.7l9-5.7a.8.8 0 0 0 0-1.4l-9-5.7a.8.8 0 0 0-1.2.7z" fill="currentColor"/></svg>
+          <svg class="ic-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor"/></svg>
+          <span class="music-play-txt" id="music-play-txt">Çal</span>
+        </button>
+        <div class="music-slider-wrap music-vol" id="music-vol">
+          <span class="music-vol-label" aria-hidden="true">Ses</span>
+          <input type="range" class="music-slider" id="music-slider" min="0" max="100" step="1" aria-label="Müzik sesi" oninput="onMusicSlider(this.value)" onchange="onMusicSliderEnd(this.value)">
           <span class="music-slider-val" id="music-slider-val">70</span>
         </div>
       </div>
 
-      <div class="settings-row settings-row-track">
+      <div class="settings-row settings-row-track" id="track-row">
         <div class="settings-row-icon">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10h2l2-6 3 12 2-8 2 4h3"/>
@@ -127,13 +134,13 @@
         </div>
         <div class="settings-row-info">
           <div class="settings-row-label">Müzik Parçası</div>
-          <div class="settings-row-desc">Arka plan müziği stili</div>
+          <div class="settings-row-desc">Oyun sırasında arka planda çalan şarkı</div>
         </div>
         <div class="settings-pill-switch" id="track-pill">
-          <button class="settings-pill-btn" id="pill-track-ambient"  onclick="onSetTrack('ambient')">Ambient</button>
-          <button class="settings-pill-btn" id="pill-track-lofi"     onclick="onSetTrack('lofi')">Lo-fi</button>
-          <button class="settings-pill-btn" id="pill-track-arpeji"   onclick="onSetTrack('arpeji')">Arpeji</button>
-          <button class="settings-pill-btn" id="pill-track-minimal"  onclick="onSetTrack('minimal')">Minimal</button>
+          <button class="settings-pill-btn" id="pill-track-dolunay"  onclick="onSetTrack('dolunay')">Dolunay</button>
+          <button class="settings-pill-btn" id="pill-track-sevgin"   onclick="onSetTrack('sevgin')">Sevgin Bitmiş</button>
+          <button class="settings-pill-btn" id="pill-track-tozpembe" onclick="onSetTrack('tozpembe')">Toz Pembe</button>
+          <button class="settings-pill-btn" id="pill-track-tralala"  onclick="onSetTrack('tralala')">Tralala</button>
         </div>
       </div>
 
@@ -150,7 +157,7 @@
           <div class="settings-row-desc">Doğru hamle ve oyun sonu geri bildirimi</div>
         </div>
         <label class="uiv-switch">
-          <input id="haptic-toggle" type="checkbox" onchange="onHapticToggle(this.checked)">
+          <input id="haptic-toggle" type="checkbox" onchange="onHapticToggle(this.checked)" aria-label="Titreşim">
           <span class="uiv-slider"></span>
         </label>
       </div>
@@ -290,6 +297,8 @@ function updateMusicSlider() {
   if (valEl)  valEl.textContent = v;
 }
 
+const MUSIC_LAST_KEY = 'rafx_music_last';   // kapatmadan önceki ses düzeyi
+
 function onMusicSlider(v) {
   const vol = parseInt(v);
   setMusicVolume(vol);
@@ -297,6 +306,52 @@ function onMusicSlider(v) {
   if (valEl) valEl.textContent = vol;
   const slider = document.getElementById('music-slider');
   if (slider) setSliderFill(slider);
+  if (vol === 0) stopAmbientMusic();
+}
+
+/* Kaydırıcı 0'da bırakılırsa müzik kapanır (sürüklerken değil, bırakınca) */
+function onMusicSliderEnd(v) {
+  if (parseInt(v) === 0) {
+    localStorage.setItem(MUSIC_LAST_KEY, '70');
+    updateMusicUI();
+  }
+}
+
+/* Çal / Durdur: açıkken ses kaydırıcısı ve şarkı seçimi görünür */
+function onMusicPlayToggle() {
+  if (getMusicVolume() > 0) {
+    localStorage.setItem(MUSIC_LAST_KEY, String(getMusicVolume()));
+    setMusicVolume(0);
+    stopAmbientMusic();
+  } else {
+    const last = parseInt(localStorage.getItem(MUSIC_LAST_KEY));
+    setMusicVolume(last > 0 ? last : 70);
+    startAmbientMusic();
+  }
+  updateMusicUI();
+}
+
+function updateMusicUI() {
+  const on    = getMusicVolume() > 0;
+  const row   = document.getElementById('music-row');
+  const btn   = document.getElementById('music-play');
+  const txt   = document.getElementById('music-play-txt');
+  const desc  = document.getElementById('music-desc');
+  const track = document.getElementById('track-row');
+  const vol   = document.getElementById('music-vol');
+  if (row)   row.classList.toggle('is-off', !on);
+  if (vol)   vol.hidden = !on;
+  if (track) track.hidden = !on;
+  if (btn) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Müziği durdur' : 'Müziği çal');
+  }
+  if (txt)  txt.textContent = on ? 'Durdur' : 'Çal';
+  if (desc) {
+    const t = MUSIC_TRACK_LIST.find(x => x.id === getMusicTrack());
+    desc.textContent = on ? 'Açık · ' + (t ? t.name : '') : 'Kapalı · oyunda müzik çalmaz';
+  }
+  updateMusicSlider();
 }
 
 function updateHapticToggle() {
@@ -323,34 +378,31 @@ function onSetControl(mode) {
 
 function updateTrackPill() {
   const current = getMusicTrack();
-  ['ambient', 'lofi', 'arpeji', 'minimal'].forEach(t => {
+  MUSIC_TRACKS.forEach(t => {
     const btn = document.getElementById('pill-track-' + t);
     if (btn) btn.classList.toggle('active', t === current);
   });
 }
 
 function onSetTrack(track) {
-  setMusicTrack(track);
+  const playing = !!_musicGain;
+  setMusicTrack(track);          // çalıyorsa kendisi geçiş yapar
   updateTrackPill();
+  if (!playing) {                // ayarlarda dinleyerek seçilebilsin
+    if (getMusicVolume() === 0) setMusicVolume(70);
+    startAmbientMusic();
+  }
+  updateMusicUI();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
   updateSfxSlider();
-  updateMusicSlider();
+  updateMusicUI();
   updateControlBtn();
   updateTrackPill();
   updateHapticToggle();
-
-  const toggle = document.getElementById('theme-toggle');
-  if (toggle) {
-    toggle.addEventListener('change', e => {
-      if (!e.target.checked) {
-        const slider = toggle.nextElementSibling;
-        slider.classList.add('toggling-light');
-        setTimeout(() => slider.classList.remove('toggling-light'), 700);
-      }
-    });
-  }
+  const primeToggle = document.getElementById('prime-toggle');
+  if (primeToggle) primeToggle.checked = getPrimeColors();
 });
 </script>
 

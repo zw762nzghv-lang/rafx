@@ -2,12 +2,12 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';})();</script>
+<script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';document.documentElement.dataset.primes=localStorage.getItem('rafx_prime_colors')==='off'?'off':'on';})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAF× — Macera Haritası</title>
 <link rel="stylesheet" href="dist/style.min.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#d4f03c">
+<meta name="theme-color" content="#15110d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RAF×">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -23,14 +23,14 @@
 
   <!-- Üst Bar -->
   <header class="map-header">
-    <a href="index.html" class="map-back-btn" title="Geri">
+    <a href="index.html" class="map-back-btn" title="Geri" aria-label="Ana menüye dön">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
         <polyline points="15 18 9 12 15 6"/>
       </svg>
     </a>
-    <div class="map-header-title">Macera Modu</div>
+    <div class="map-header-title"><span class="lbl">Macera</span>Atölye Panosu</div>
     <div class="map-progress">
-      <span class="map-progress-stars">⭐ <b id="total-stars">0</b></span>
+      <span class="map-progress-stars"><svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg><b id="total-stars">0</b></span>
       <span class="map-progress-sep">·</span>
       <span class="map-progress-count"><b id="completed-count">0</b>/100</span>
     </div>
@@ -40,7 +40,7 @@
   <div class="map-legend">
     <div class="map-legend-item easy">
       <span class="map-legend-dot"></span>
-      <span class="map-legend-text">Kolay</span>
+      <span class="map-legend-text">Diğerleri · Kolay</span>
     </div>
     <div class="map-legend-item medium">
       <span class="map-legend-dot"></span>
@@ -51,7 +51,7 @@
       <span class="map-legend-text">9 & 10'un katları · Zor</span>
     </div>
     <div class="map-legend-item boss">
-      <span class="map-legend-dot">👑</span>
+      <span class="map-legend-dot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M5 15 3.5 7l5 3.5L12 5l3.5 5.5 5-3.5L19 15Z"/></svg></span>
       <span class="map-legend-text">20, 40, 60, 80, 100 · Boss</span>
     </div>
   </div>
@@ -64,13 +64,13 @@
 <!-- Seviye Önizleme Modal -->
 <div id="level-preview" onclick="if(event.target===this)closeLevelPreview()">
   <div class="level-preview-card">
-    <div class="level-preview-close" onclick="closeLevelPreview()">✕</div>
+    <button class="level-preview-close" onclick="closeLevelPreview()" aria-label="Kapat">✕</button>
     <div class="level-preview-num" id="lp-num">—</div>
     <div class="level-preview-diff" id="lp-diff">—</div>
     <div class="level-preview-stars" id="lp-stars"></div>
     <div class="level-preview-meta" id="lp-meta"></div>
     <div class="level-preview-actions">
-      <a class="btn btn-primary" id="lp-play-btn" href="#">▷ Oyna</a>
+      <a class="btn btn-primary" id="lp-play-btn" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19 12Z"/></svg> Oyna</a>
     </div>
   </div>
 </div>
@@ -99,18 +99,21 @@
 // Zigzag deseni: 8 adımlı sinüs dalgası, sağ→sol→sağ
 const ZIGZAG_OFFSETS = [0, 55, 80, 55, 0, -55, -80, -55];
 
+// Her bölümün kendi blok rengi (asal paletinden)
 const CHAPTER_THEMES = [
-  { icon: '🌱', name: 'Tohum' },
-  { icon: '🌿', name: 'Filiz' },
-  { icon: '🌳', name: 'Ağaç' },
-  { icon: '⛰',  name: 'Dağ' },
-  { icon: '🏔', name: 'Zirve' },
-  { icon: '🌋', name: 'Volkan' },
-  { icon: '🌊', name: 'Okyanus' },
-  { icon: '⚡', name: 'Fırtına' },
-  { icon: '🌌', name: 'Galaksi' },
-  { icon: '👑', name: 'Taç' },
+  { p: 7,  name: 'Tohum' },
+  { p: 3,  name: 'Filiz' },
+  { p: 11, name: 'Ağaç' },
+  { p: 5,  name: 'Dağ' },
+  { p: 17, name: 'Zirve' },
+  { p: 2,  name: 'Volkan' },
+  { p: 13, name: 'Okyanus' },
+  { p: 19, name: 'Fırtına' },
+  { p: 5,  name: 'Galaksi' },
+  { p: 3,  name: 'Taç' },
 ];
+const ICON_CROWN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M5 15 3.5 7l5 3.5L12 5l3.5 5.5 5-3.5L19 15Z"/></svg>';
+const ICON_LOCK  = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
 function buildMap() {
   const path = document.getElementById('map-path');
@@ -127,7 +130,7 @@ function buildMap() {
       const start   = lvl, end = Math.min(lvl + 9, 100);
       html += `
         <div class="map-chapter">
-          <span class="map-chapter-icon">${theme.icon}</span>
+          <span class="num-chip map-chapter-block" data-p="${theme.p}" aria-hidden="true">${String(chapNum + 1).padStart(2, '0')}</span>
           <div class="map-chapter-text">
             <span class="map-chapter-name">Bölüm ${chapNum + 1} · ${theme.name}</span>
             <span class="map-chapter-range">Seviye ${start} – ${end}</span>
@@ -166,9 +169,9 @@ function buildMap() {
     if (stars > 0)  cls += ' done';
     if (isNext)     cls += ' next';
 
-    const crownHtml = boss ? '<span class="level-crown">👑</span>' : '';
+    const crownHtml = boss ? `<span class="level-crown">${ICON_CROWN}</span>` : '';
     const inner = !unlocked
-      ? `${crownHtml}<span class="level-lock">🔒</span>`
+      ? `${crownHtml}<span class="level-lock">${ICON_LOCK}</span>`
       : `
         ${crownHtml}
         <span class="level-num">${lvl}</span>
@@ -182,7 +185,7 @@ function buildMap() {
     html += `
       <div class="level-row" style="--offset:${offset}px">
         ${nextBadge}
-        <button class="${cls}" data-level="${lvl}" onclick="openLevelPreview(${lvl})">${inner}</button>
+        <button class="${cls}" data-level="${lvl}" onclick="openLevelPreview(${lvl})" aria-label="Seviye ${lvl}${boss ? ', boss' : ''}${!unlocked ? ', kilitli' : stars > 0 ? ', ' + stars + ' yıldız' : ''}"${!unlocked ? ' aria-disabled="true"' : ''}>${inner}</button>
       </div>
     `;
   }
@@ -210,7 +213,7 @@ function openLevelPreview(lvl) {
 
   document.getElementById('lp-num').textContent = 'Seviye ' + lvl;
   const diffEl = document.getElementById('lp-diff');
-  diffEl.textContent = boss ? '👑 BOSS · ' + diffName : diffName;
+  diffEl.textContent = boss ? 'BOSS · ' + diffName : diffName;
   diffEl.className = 'level-preview-diff ' + diff + (boss ? ' boss' : '');
 
   document.getElementById('lp-stars').innerHTML = [0,1,2].map(i =>

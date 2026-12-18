@@ -64,8 +64,8 @@ for (const [out, files] of Object.entries(BUNDLES)) {
 
 // ── CSS ─────────────────────────────────────────────────────
 const cssOut = path.join(DIST, 'style.min.css');
-const cssSrc = path.join(ROOT, 'css/style.css');
-execSync(`npx --yes clean-css-cli "${cssSrc}" -o "${cssOut}"`, {
+const cssSrc = ['css/style.css', 'css/atelier.css'].map(f => path.join(ROOT, f));
+execSync(`npx --yes clean-css-cli ${cssSrc.map(f => `"${f}"`).join(" ")} -o "${cssOut}"`, {
   cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'],
 });
 console.log(`  style.min.css: ${kb(path.join(ROOT, 'css/style.css'))} → ${kb(cssOut)}`);

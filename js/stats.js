@@ -29,6 +29,24 @@ function defaultStats() {
   };
 }
 
+/* ── Yerel tarih (YYYY-AA-GG) ──
+   Seri ve günlük bulmaca oyuncunun kendi takvim gününe göre işler; UTC kullanılırsa
+   Türkiye'de 00:00–03:00 arası oynanan oyun önceki güne sayılır. */
+function localDateKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function localDateKeyOffset(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);   // yaz saati geçişlerinde de doğru gün
+  return localDateKey(d);
+}
+
+/* Gösterim için güncel seri: son oyun bugün ya da dün değilse seri bozulmuştur */
+function getCurrentStreak(s = getStats()) {
+  if (!s.lastPlayDate || !s.streak) return 0;
+  return s.lastPlayDate >= localDateKeyOffset(-1) ? s.streak : 0;
+}
+
 function getStats() {
   try {
     const raw = JSON.parse(localStorage.getItem(STATS_KEY));
@@ -56,9 +74,11 @@ function recordGame({ difficulty, mode, seconds, moves, won, stars, isDaily, hin
   }
   if (mode === 'timed') { s.timed.games++; }
 
-  // Streak (her gün ilk oyunda güncelle)
-  const today     = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  // Streak (her gün ilk oyunda güncelle) — yerel takvim gününe göre
+  const today     = localDateKey();
+  const yesterday = localDateKeyOffset(-1);
+  // Eski UTC kayıtları batı saat dilimlerinde "yarın" görünebilir: bugün say, seriyi bozma
+  if (s.lastPlayDate && s.lastPlayDate > today) s.lastPlayDate = today;
   if (s.lastPlayDate !== today) {
     s.streak      = s.lastPlayDate === yesterday ? s.streak + 1 : 1;
     s.bestStreak  = Math.max(s.bestStreak, s.streak);
@@ -641,7 +661,8 @@ function checkNewAchievements(stats) {
 
 /* ── Günlük bulmaca tamamlama kaydı ── */
 function getDailyKey(difficulty) {
-  const today = new Date().toISOString().slice(0, 10);
+  // Yerel tarih: getDailySeed ile aynı günü kullanır (UTC ile gece 00–03 arası kayıyordu)
+  const today = localDateKey();
   return `rafx_daily_${today}_${difficulty}`;
 }
 

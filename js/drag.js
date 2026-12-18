@@ -13,6 +13,10 @@ let _pendingY    = 0;
 // touch drag-over takibi — querySelectorAll'ı önler
 let _lastDragOverEl = null;
 
+// Ghost blok yarı boyutu (parmağın/imlecin ortada kalması için)
+let _ghostHalfW = 23;
+let _ghostHalfH = 23;
+
 function getDragState()        { return _dragState; }
 function clearDragState()      { _dragState = null; }
 function getClickSelected()    { return _clickSelected; }
@@ -143,9 +147,12 @@ function startDrag(chip, x, y) {
   _ghostEl = document.createElement('div');
   _ghostEl.className = 'num-chip ghost';
   _ghostEl.textContent = _dragState.val;
+  _ghostEl.dataset.p   = _dragState.val;
   document.body.appendChild(_ghostEl);
+  _ghostHalfW = _ghostEl.offsetWidth / 2 || 23;
+  _ghostHalfH = _ghostEl.offsetHeight / 2 || 23;
   // transform'u hemen ayarla (left/top değil)
-  _ghostEl.style.transform = `translate(${x - 22}px, ${y - 16}px) scale(1.12) rotate(2deg)`;
+  _ghostEl.style.transform = `translate(${x - _ghostHalfW}px, ${y - _ghostHalfH}px) scale(1.12) rotate(-4deg)`;
 }
 
 /* Ghost'u transform ile taşı — rAF ile throttle edilir */
@@ -158,7 +165,7 @@ function moveGhost(x, y) {
   requestAnimationFrame(() => {
     _rafPending = false;
     if (!_ghostEl) return;
-    _ghostEl.style.transform = `translate(${_pendingX - 22}px, ${_pendingY - 16}px) scale(1.12) rotate(2deg)`;
+    _ghostEl.style.transform = `translate(${_pendingX - _ghostHalfW}px, ${_pendingY - _ghostHalfH}px) scale(1.12) rotate(-4deg)`;
   });
 }
 

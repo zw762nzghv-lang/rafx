@@ -3,7 +3,7 @@
 
 let _confettiParticles = [];
 let _confettiAF        = null;
-const CONF_COLORS = ['#4ade80','#fbbf24','#a78bfa','#f87171','#60a5fa','#fb923c'];
+const CONF_COLORS = ['#d4432c','#e9b326','#2b4c93','#2f7d4e','#ea7a2c','#f7d996','#d9a44a'];
 
 class ConfettiParticle {
   constructor(canvas) { this.reset(canvas); }

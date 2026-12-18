@@ -76,7 +76,7 @@ function updateWinActionsForLevel() {
     actions.innerHTML = `
       <button class="btn btn-primary" onclick="initGame()">Tekrar</button>
       <div class="win-actions-sub">
-        <button class="btn btn-ghost win-share-btn" id="win-share-btn" onclick="shareResult()">↗ Paylaş</button>
+        <button class="btn btn-ghost win-share-btn" id="win-share-btn" onclick="shareResult()">${rafxIcon('share')} Paylaş</button>
         <a class="btn btn-ghost" href="index.html">Menü</a>
       </div>
     `;
@@ -89,8 +89,8 @@ function updateWinActionsForLevel() {
   actions.innerHTML = `
     ${hasNext ? `<a class="btn btn-primary" href="game.html?level=${nextLvl}">Sonraki Seviye →</a>` : '<div class="btn btn-primary" style="opacity:.5;pointer-events:none">Son Seviye!</div>'}
     <div class="win-actions-sub">
-      <button class="btn btn-ghost" onclick="initGame()">↻ Tekrar</button>
-      <a class="btn btn-ghost" href="map.html">🗺 Harita</a>
+      <button class="btn btn-ghost" onclick="initGame()">${rafxIcon('replay')} Tekrar</button>
+      <a class="btn btn-ghost" href="map.html">${rafxIcon('map')} Harita</a>
     </div>
   `;
 }
@@ -123,7 +123,7 @@ function showStreakOverlay(streak) {
   overlay.innerHTML = `
     <div class="streak-overlay-bg"></div>
     <div class="streak-card">
-      <div class="streak-fire">🔥</div>
+      <div class="streak-fire">${rafxIcon('streak')}</div>
       <div class="streak-count">${streak}</div>
       <div class="streak-label">Günlük Seri</div>
       <div class="streak-sub">${streak} gün üst üste oynadın!</div>
@@ -151,7 +151,7 @@ function showFail() {
   const isMoveFail = gameMode === 'normal';
   const iconEl  = document.querySelector('#fail-screen .fail-icon');
   const titleEl = document.querySelector('#fail-screen .fail-title');
-  if (iconEl)  iconEl.textContent  = isMoveFail ? '🎯' : '⏱';
+  if (iconEl)  iconEl.innerHTML    = `<span class="card-badge danger">${rafxIcon(isMoveFail ? 'target' : 'timer')}</span>`;
   if (titleEl) titleEl.textContent = isMoveFail ? 'Hamle Hakkın Bitti!' : 'Süre Doldu!';
 
   const newAchs = recordGame({
@@ -240,6 +240,8 @@ function openInGameSettings() {
   document.getElementById('igs-music-val').textContent = music;
 
   document.getElementById('igs-haptic').checked = getHaptic();
+  const primesEl = document.getElementById('igs-primes');
+  if (primesEl) primesEl.checked = getPrimeColors();
   document.getElementById('igs-theme-toggle').checked = isDark;
 
   const swEl = document.getElementById('igs-stopwatch');
@@ -250,7 +252,7 @@ function openInGameSettings() {
   document.getElementById('igs-pill-click').classList.toggle('active', !isDrag);
 
   const currentTrack = getMusicTrack();
-  ['ambient', 'lofi', 'arpeji', 'minimal'].forEach(t => {
+  MUSIC_TRACKS.forEach(t => {
     const btn = document.getElementById('igs-pill-track-' + t);
     if (btn) btn.classList.toggle('active', t === currentTrack);
   });
@@ -260,7 +262,7 @@ function openInGameSettings() {
 
 function igsSetTrack(track) {
   setMusicTrack(track);
-  ['ambient', 'lofi', 'arpeji', 'minimal'].forEach(t => {
+  MUSIC_TRACKS.forEach(t => {
     const btn = document.getElementById('igs-pill-track-' + t);
     if (btn) btn.classList.toggle('active', t === track);
   });
@@ -293,13 +295,6 @@ function igsOnMusic(v) {
 
 function igsSetTheme(dark) {
   localStorage.setItem('rafx_theme', dark ? 'dark' : 'light');
-  if (!dark) {
-    const slider = document.querySelector('#igs-theme-toggle + .slider');
-    if (slider) {
-      slider.classList.add('toggling-light');
-      setTimeout(() => slider.classList.remove('toggling-light'), 700);
-    }
-  }
   applyTheme(dark, true);
 }
 
@@ -332,7 +327,7 @@ function showNextToast() {
   const t = document.createElement('div');
   t.className = 'ach-toast';
   t.innerHTML = `
-    <div class="ach-toast-icon">${ach.icon}</div>
+    <div class="ach-toast-icon">${achIcon(ach)}</div>
     <div class="ach-toast-body">
       <div class="ach-toast-title">Başarım Kazanıldı!</div>
       <div class="ach-toast-name">${ach.name}</div>
@@ -355,10 +350,10 @@ function showNextToast() {
 ════════════════════════════════════════ */
 
 const ENDLESS_MILESTONES = {
-  10:  { icon: '🔟', label: '10 Raf!',  sub: 'Isınma bitti!',        color: '#4dfa7a' },
-  25:  { icon: '⚡', label: '25 Raf!',  sub: 'Durdurulamıyorsun!',  color: '#f5a623' },
-  50:  { icon: '💥', label: '50 Raf!',  sub: 'Efsane!',              color: '#d4f03c' },
-  100: { icon: '🌌', label: '100 Raf!', sub: 'Sonsuz aşıldı!',      color: '#a78bfa' },
+  10:  { icon: 'blocks', label: '10 Raf!',  sub: 'Isınma bitti!',        color: '#2f7d4e' },
+  25:  { icon: 'streak', label: '25 Raf!',  sub: 'Durdurulamıyorsun!',  color: '#e9b326' },
+  50:  { icon: 'medal', label: '50 Raf!',  sub: 'Efsane!',              color: '#d9a44a' },
+  100: { icon: 'infinity', label: '100 Raf!', sub: 'Sonsuz aşıldı!',      color: '#d4432c' },
 };
 
 function checkEndlessMilestone(score) {
@@ -373,7 +368,7 @@ function showMilestoneToast(m) {
   toast.className = 'milestone-toast';
   toast.style.setProperty('--mc', m.color);
   toast.innerHTML = `
-    <div class="milestone-toast-icon">${m.icon}</div>
+    <div class="milestone-toast-icon">${rafxIcon(m.icon)}</div>
     <div class="milestone-toast-body">
       <div class="milestone-toast-title">${m.label}</div>
       <div class="milestone-toast-sub">${m.sub}</div>
@@ -585,16 +580,16 @@ async function _generateShareCanvas() {
 
   await document.fonts.ready;
 
-  const BG        = '#0c0b09';
-  const PANEL     = '#161412';
-  const BORDER    = '#252219';
-  const ACCENT    = '#d4f03c';
-  const TEXT      = '#ede7d9';
-  const MUTED     = '#7a7060';
-  const MUTED2    = '#2a261e';
-  const GOLD      = '#f5a623';
-  const GREEN     = '#4dfa7a';
-  const RED       = '#ff4545';
+  const BG        = '#15110d';
+  const PANEL     = '#211a14';
+  const BORDER    = '#4f4032';
+  const ACCENT    = '#ebb655';
+  const TEXT      = '#f4eadb';
+  const MUTED     = '#b8a78f';
+  const MUTED2    = '#3a2f25';
+  const GOLD      = '#ebb655';
+  const GREEN     = '#93d18a';
+  const RED       = '#ff7a5c';
   const diffColor = { easy: GREEN, medium: GOLD, hard: RED }[difficulty] || MUTED;
 
   // ── Arka plan ──
@@ -603,13 +598,13 @@ async function _generateShareCanvas() {
 
   // Radyal parıltı (sol üst, accent)
   const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 300);
-  glow.addColorStop(0, 'rgba(212,240,60,0.07)');
+  glow.addColorStop(0, 'rgba(235,182,85,0.08)');
   glow.addColorStop(1, 'transparent');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
   // Arka plan dekoratif sayılar (math-bg tarzı)
-  ctx.font = '700 72px "JetBrains Mono", monospace';
+  ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
   ctx.fillStyle = 'rgba(237,231,217,0.018)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -630,14 +625,14 @@ async function _generateShareCanvas() {
   // ── RAF× logo ──
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '800 40px "Outfit", sans-serif';
+  ctx.font = '800 40px "Bricolage Grotesque", sans-serif';
   ctx.fillStyle = TEXT;
   ctx.fillText('RAF', 40, 64);
   ctx.fillStyle = ACCENT;
   ctx.fillText('×', 40 + ctx.measureText('RAF').width, 64);
 
   // Alt başlık
-  ctx.font = '400 9.5px "JetBrains Mono", monospace';
+  ctx.font = '400 9.5px "Bricolage Grotesque", sans-serif';
   ctx.fillStyle = MUTED;
   if (isDailyMode) {
     const d = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
@@ -648,8 +643,8 @@ async function _generateShareCanvas() {
 
   // ── Zorluk rozeti (sağ üst) ──
   const diffLabel = ({ easy: 'KOLAY', medium: 'ORTA', hard: 'ZOR' }[difficulty] || difficulty.toUpperCase())
-    + (gameMode === 'timed' ? '  ⏱' : '');
-  ctx.font = '700 9.5px "JetBrains Mono", monospace';
+    + (gameMode === 'timed' ? '  · SÜRELİ' : '');
+  ctx.font = '700 9.5px "Bricolage Grotesque", sans-serif';
   const bw = ctx.measureText(diffLabel).width + 22;
   const bx = W - bw - 32, by = 46, bh = 22;
   ctx.fillStyle = diffColor + '1a';
@@ -667,7 +662,7 @@ async function _generateShareCanvas() {
 
   // ── Yıldızlar ──
   const stars = finalStars();
-  ctx.font = '42px "Outfit", serif';
+  ctx.font = '42px "Bricolage Grotesque", serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let i = 0; i < 3; i++) {
     const cx = W / 2 + (i - 1) * 54;
@@ -691,18 +686,18 @@ async function _generateShareCanvas() {
       _roundRect(ctx, sx, sY, sW, sH, 8); ctx.stroke();
       ctx.fillStyle = ACCENT + 'aa';
       ctx.fillRect(sx, sY + 10, 2, sH - 20);
-      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.font = '700 22px "Bricolage Grotesque", sans-serif';
       ctx.fillStyle = ACCENT;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(s.val, sx + sW / 2, sY + sH / 2 - 9);
-      ctx.font = '400 8.5px "JetBrains Mono", monospace';
+      ctx.font = '400 8.5px "Bricolage Grotesque", sans-serif';
       ctx.fillStyle = MUTED;
       ctx.fillText(s.label, sx + sW / 2, sY + sH / 2 + 17);
     });
 
   // ── URL ──
   ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-  ctx.font = '400 9px "JetBrains Mono", monospace';
+  ctx.font = '400 9px "Bricolage Grotesque", sans-serif';
   ctx.fillStyle = MUTED;
   ctx.fillText('rafxmat.github.io/x/', W - 32, H - 22);
 
@@ -722,11 +717,11 @@ async function shareResult() {
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: 'RAF× — Çarpım Bulmacası' });
-          if (btn) { btn.disabled = false; btn.textContent = '↗ Paylaş'; }
+          if (btn) { btn.disabled = false; btn.innerHTML = rafxIcon('share') + ' Paylaş'; }
           return;
         } catch (e) {
           if (e.name === 'AbortError') {
-            if (btn) { btn.disabled = false; btn.textContent = '↗ Paylaş'; }
+            if (btn) { btn.disabled = false; btn.innerHTML = rafxIcon('share') + ' Paylaş'; }
             return;
           }
         }
@@ -743,11 +738,11 @@ async function shareResult() {
         btn.disabled = false;
         btn.textContent = '✓ Kaydedildi!';
         btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = '↗ Paylaş'; btn.classList.remove('copied'); }, 2200);
+        setTimeout(() => { btn.innerHTML = rafxIcon('share') + ' Paylaş'; btn.classList.remove('copied'); }, 2200);
       }
     }, 'image/png');
   } catch (_) {
-    if (btn) { btn.disabled = false; btn.textContent = '↗ Paylaş'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = rafxIcon('share') + ' Paylaş'; }
   }
 }
 
@@ -815,7 +810,7 @@ function showOnboarding() {
     document.getElementById('ob-shelf').classList.remove('ob-shelf-ready');
 
     document.getElementById('ob-placed').innerHTML =
-      _placed.map(v => `<span class="ob-placed-chip">${v}</span>`).join('');
+      _placed.map(v => `<span class="ob-placed-chip" data-p="${v}">${v}</span>`).join('');
 
     if (_placed.length === 2) {
       document.getElementById('ob-shelf').classList.add('ob-shelf-correct');

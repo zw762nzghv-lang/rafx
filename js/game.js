@@ -382,9 +382,9 @@ function initGame() {
   document.getElementById('diff-badge').dataset.diff = difficulty;
 
   let modeLabel = modeNames[gameMode];
-  if (isDailyMode)     modeLabel = (modeLabel ? modeLabel + ' · ' : '') + '📅 Günlük';
+  if (isDailyMode)     modeLabel = (modeLabel ? modeLabel + ' · ' : '') + 'Günlük';
   if (currentLevel > 0) {
-    const bossTag = (typeof isBossLevel === 'function' && isBossLevel(currentLevel)) ? ' 👑' : '';
+    const bossTag = (typeof isBossLevel === 'function' && isBossLevel(currentLevel)) ? ' · BOSS' : '';
     modeLabel = `Seviye ${currentLevel}${bossTag}`;
   }
   modeBadge.textContent   = modeLabel;

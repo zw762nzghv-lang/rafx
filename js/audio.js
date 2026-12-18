@@ -33,26 +33,36 @@ function tone(freq, type, dur, vol = 0.12) {
 
 /* ── Müzik parçası seçimi ── */
 const MUSIC_TRACK_KEY = 'rafx_music_track';
-const MUSIC_TRACKS    = ['ambient', 'lofi', 'arpeji', 'minimal'];
+const MUSIC_TRACK_LIST = [
+  { id: 'dolunay',  name: 'Dolunay',       src: 'sarki/dolunay.mp3' },
+  { id: 'sevgin',   name: 'Sevgin Bitmiş', src: 'sarki/sevgin-bitmis.mp3' },
+  { id: 'tozpembe', name: 'Toz Pembe',     src: 'sarki/toz-pembe.mp3' },
+  { id: 'tralala',  name: 'Tralala',       src: 'sarki/tralala.mp3' },
+];
+const MUSIC_TRACKS = MUSIC_TRACK_LIST.map(t => t.id);
 
 function getMusicTrack() {
   const t = localStorage.getItem(MUSIC_TRACK_KEY);
-  return MUSIC_TRACKS.includes(t) ? t : 'ambient';
+  return MUSIC_TRACKS.includes(t) ? t : MUSIC_TRACKS[0];
 }
 function setMusicTrack(track) {
+  if (!MUSIC_TRACKS.includes(track)) return;
   localStorage.setItem(MUSIC_TRACK_KEY, track);
-  // Müzik çalıyorsa yeni parçayı geç başlat
+  // Müzik çalıyorsa yumuşakça kapatıp yeni şarkıyı başlat
   if (_musicGain) {
     stopAmbientMusic();
     setTimeout(startAmbientMusic, 1700);
   }
 }
 
-/* ── Ambient müzik ── */
-const MUSIC_KEY  = 'rafx_music';
+/* ── Arka plan müziği (sarki/ klasöründeki mp3'ler) ── */
+const MUSIC_KEY     = 'rafx_music';
+const MUSIC_POS_KEY = 'rafx_music_pos';   // sayfa değişince şarkı baştan başlamasın
+const MUSIC_MAX     = 0.35;                // %100 ses = bu kazanç (efektlerin altında kalsın)
 let _musicGain   = null;
-let _musicNodes  = [];
-let _musicNoteTimer = null;
+let _musicAudio  = null;
+let _musicSource = null;
+let _musicTrackId = null;   // çalan şarkı (seçim değişse bile konumu doğru şarkıya yazmak için)
 
 function getMusicVolume() {
   const v = parseInt(localStorage.getItem(MUSIC_KEY));
@@ -64,206 +74,130 @@ function setMusicVolume(v) {
   if (_musicGain) {
     const ctx = actx();
     _musicGain.gain.cancelScheduledValues(ctx.currentTime);
-    _musicGain.gain.setValueAtTime(0.08 * vol / 100, ctx.currentTime);
+    _musicGain.gain.setValueAtTime(MUSIC_MAX * vol / 100, ctx.currentTime);
   }
+  if (_musicAudio && !_musicSource) {
+    clearInterval(_musicFadeTimer);
+    _musicAudio.volume = MUSIC_MAX * vol / 100;
+  }
+}
+
+/* <audio> öğesinin sesini yumuşakça değiştir (Web Audio kullanılamadığında) */
+let _musicFadeTimer = null;
+function _fadeElement(audio, to, ms, done) {
+  clearInterval(_musicFadeTimer);
+  const from = audio.volume, steps = Math.max(1, Math.round(ms / 50));
+  let i = 0;
+  _musicFadeTimer = setInterval(() => {
+    i++;
+    try { audio.volume = Math.max(0, Math.min(1, from + (to - from) * (i / steps))); } catch (e) {}
+    if (i >= steps) { clearInterval(_musicFadeTimer); _musicFadeTimer = null; if (done) done(); }
+  }, 50);
 }
 function isMusicOn()       { return getMusicVolume() > 0; }
 function setMusicOn(val)   { setMusicVolume(val ? 70 : 0); }
 
-/* ── Parça 1: Ambient — A minör pentatonik drone + evolving pads ── */
-function _startAmbient(ctx) {
-  const bass     = ctx.createOscillator();
-  const bassGain = ctx.createGain();
-  const bassLfo  = ctx.createOscillator();
-  const bassLfoG = ctx.createGain();
-  bass.type = 'sine';
-  bass.frequency.value    = 110;
-  bassGain.gain.value     = 0.45;
-  bassLfo.frequency.value = 0.07;
-  bassLfoG.gain.value     = 0.12;
-  bassLfo.connect(bassLfoG);
-  bassLfoG.connect(bassGain.gain);
-  bass.connect(bassGain);
-  bassGain.connect(_musicGain);
-  bass.start(); bassLfo.start();
-  _musicNodes.push(bass, bassLfo);
-
-  const scale = [220, 261.6, 293.7, 329.6, 392, 440, 523.3];
-  const pad1 = ctx.createOscillator(), pad1G = ctx.createGain();
-  const pad2 = ctx.createOscillator(), pad2G = ctx.createGain();
-  [pad1, pad2].forEach(p => { p.type = 'sine'; p.start(); _musicNodes.push(p); });
-  pad1.frequency.value = scale[0]; pad1G.gain.value = 0;
-  pad2.frequency.value = scale[2]; pad2G.gain.value = 0;
-  pad1.connect(pad1G); pad1G.connect(_musicGain);
-  pad2.connect(pad2G); pad2G.connect(_musicGain);
-
-  let ni = 0;
-  function evolve() {
-    if (!_musicGain) return;
-    const t   = ctx.currentTime;
-    const dur = 6 + Math.random() * 4;
-    const f1  = scale[ni % scale.length];
-    const f2  = scale[(ni + 2) % scale.length];
-    ni++;
-    pad1.frequency.linearRampToValueAtTime(f1, t + 1.2);
-    pad1G.gain.cancelScheduledValues(t);
-    pad1G.gain.setValueAtTime(pad1G.gain.value, t);
-    pad1G.gain.linearRampToValueAtTime(0.22, t + 2);
-    pad1G.gain.linearRampToValueAtTime(0.14, t + dur - 1.5);
-    pad1G.gain.linearRampToValueAtTime(0,    t + dur);
-    pad2.frequency.linearRampToValueAtTime(f2, t + 1.8);
-    pad2G.gain.cancelScheduledValues(t);
-    pad2G.gain.setValueAtTime(pad2G.gain.value, t);
-    pad2G.gain.linearRampToValueAtTime(0.18, t + 2.5);
-    pad2G.gain.linearRampToValueAtTime(0.10, t + dur - 1.5);
-    pad2G.gain.linearRampToValueAtTime(0,    t + dur);
-    _musicNoteTimer = setTimeout(evolve, (dur - 1) * 1000);
-  }
-  setTimeout(evolve, 800);
-}
-
-/* ── Parça 2: Lo-fi — C majör pentatonik, üçgen dalgalar, sıcak ── */
-function _startLofi(ctx) {
-  const bass = ctx.createOscillator(), bassG = ctx.createGain();
-  bass.type = 'triangle';
-  bass.frequency.value = 130.8; // C3
-  bassG.gain.value = 0.30;
-  bass.connect(bassG); bassG.connect(_musicGain);
-  bass.start();
-  _musicNodes.push(bass);
-
-  const scale = [261.6, 293.7, 329.6, 392, 440, 523.3]; // C majör pentatonik
-  const pad1 = ctx.createOscillator(), pad1G = ctx.createGain();
-  const pad2 = ctx.createOscillator(), pad2G = ctx.createGain();
-  const pad3 = ctx.createOscillator(), pad3G = ctx.createGain(); // hafif detune
-  [pad1, pad2, pad3].forEach(p => { p.type = 'triangle'; p.start(); _musicNodes.push(p); });
-  pad1.frequency.value = scale[0]; pad1G.gain.value = 0;
-  pad2.frequency.value = scale[2]; pad2G.gain.value = 0;
-  pad3.frequency.value = scale[0] + 2.5; pad3G.gain.value = 0; // chorus etkisi
-  pad1.connect(pad1G); pad1G.connect(_musicGain);
-  pad2.connect(pad2G); pad2G.connect(_musicGain);
-  pad3.connect(pad3G); pad3G.connect(_musicGain);
-
-  let ni = 0;
-  function evolve() {
-    if (!_musicGain) return;
-    const t   = ctx.currentTime;
-    const dur = 10 + Math.random() * 6;
-    const f1  = scale[ni % scale.length];
-    const f2  = scale[(ni + 3) % scale.length];
-    ni++;
-    pad1.frequency.linearRampToValueAtTime(f1, t + 2.5);
-    pad3.frequency.linearRampToValueAtTime(f1 + 2.5, t + 2.5);
-    [pad1G, pad3G].forEach(g => {
-      g.gain.cancelScheduledValues(t);
-      g.gain.setValueAtTime(g.gain.value, t);
-      g.gain.linearRampToValueAtTime(0.16, t + 3);
-      g.gain.linearRampToValueAtTime(0.10, t + dur - 2);
-      g.gain.linearRampToValueAtTime(0, t + dur);
-    });
-    pad2.frequency.linearRampToValueAtTime(f2, t + 3);
-    pad2G.gain.cancelScheduledValues(t);
-    pad2G.gain.setValueAtTime(pad2G.gain.value, t);
-    pad2G.gain.linearRampToValueAtTime(0.13, t + 3.5);
-    pad2G.gain.linearRampToValueAtTime(0.08, t + dur - 2);
-    pad2G.gain.linearRampToValueAtTime(0, t + dur);
-    _musicNoteTimer = setTimeout(evolve, (dur - 2) * 1000);
-  }
-  setTimeout(evolve, 1200);
-}
-
-/* ── Parça 3: Arpeji — E minör pentatonik yukarı-aşağı arpeji ── */
-function _startArpeji(ctx) {
-  const bass = ctx.createOscillator(), bassG = ctx.createGain();
-  bass.type = 'triangle';
-  bass.frequency.value = 82.4; // E2
-  bassG.gain.value = 0.22;
-  bass.connect(bassG); bassG.connect(_musicGain);
-  bass.start();
-  _musicNodes.push(bass);
-
-  const scale = [164.8, 196, 220, 293.7, 329.6, 392, 440, 587.3];
-  let idx = 0, dir = 1;
-
-  function playNote() {
-    if (!_musicGain) return;
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.value = scale[idx];
-    g.gain.setValueAtTime(0.14, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-    osc.connect(g); g.connect(_musicGain);
-    osc.start(t); osc.stop(t + 0.6);
-    idx += dir;
-    if (idx >= scale.length - 1) dir = -1;
-    if (idx <= 0)                 dir =  1;
-    _musicNoteTimer = setTimeout(playNote, 370 + Math.random() * 60);
-  }
-  setTimeout(playNote, 600);
-}
-
-/* ── Parça 4: Minimal — seyrek kristal notalar ── */
-function _startMinimal(ctx) {
-  const bass = ctx.createOscillator(), bassG = ctx.createGain();
-  bass.type = 'sine';
-  bass.frequency.value = 65.4; // C2
-  bassG.gain.value = 0.10;
-  bass.connect(bassG); bassG.connect(_musicGain);
-  bass.start();
-  _musicNodes.push(bass);
-
-  const tones = [523.3, 587.3, 659.3, 783.9, 880, 1046.5];
-
-  function playNote() {
-    if (!_musicGain) return;
-    const t    = ctx.currentTime;
-    const freq = tones[Math.floor(Math.random() * tones.length)];
-    const osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.09, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 2.2);
-    osc.connect(g); g.connect(_musicGain);
-    osc.start(t); osc.stop(t + 2.5);
-    _musicNoteTimer = setTimeout(playNote, 3200 + Math.random() * 3800);
-  }
-  setTimeout(playNote, 1800);
+function _saveMusicPos() {
+  if (!_musicAudio) return;
+  try {
+    sessionStorage.setItem(MUSIC_POS_KEY, JSON.stringify({ track: _musicTrackId, t: _musicAudio.currentTime }));
+  } catch (e) {}
 }
 
 function startAmbientMusic() {
-  if (_musicGain) return;
-  const ctx = actx();
+  if (_musicGain || getMusicVolume() === 0) return;
+  const ctx   = actx();
   ctx.resume();
+  const track = MUSIC_TRACK_LIST.find(t => t.id === getMusicTrack()) || MUSIC_TRACK_LIST[0];
 
   _musicGain = ctx.createGain();
-  const _vol = getMusicVolume() / 100;
   _musicGain.gain.setValueAtTime(0, ctx.currentTime);
-  _musicGain.gain.linearRampToValueAtTime(0.08 * _vol, ctx.currentTime + 4);
+  _musicGain.gain.linearRampToValueAtTime(MUSIC_MAX * getMusicVolume() / 100, ctx.currentTime + 3);
   _musicGain.connect(ctx.destination);
 
-  const track = getMusicTrack();
-  if      (track === 'lofi')    _startLofi(ctx);
-  else if (track === 'arpeji')  _startArpeji(ctx);
-  else if (track === 'minimal') _startMinimal(ctx);
-  else                          _startAmbient(ctx);
+  const audio = new Audio(track.src);
+  audio.loop = true;
+  audio.preload = 'auto';
+  _musicAudio = audio;
+  _musicTrackId = track.id;
+  const target = MUSIC_MAX * getMusicVolume() / 100;
+  // http(s): ses Web Audio üzerinden (iOS'ta <audio>.volume değiştirilemiyor).
+  // file:// : tarayıcı Web Audio'ya giden dosya sesini güvenlik gereği sıfırlar → doğrudan çal.
+  _musicSource = null;
+  if (/^https?:$/.test(location.protocol)) {
+    try {
+      _musicSource = ctx.createMediaElementSource(audio);
+      _musicSource.connect(_musicGain);
+    } catch (e) { _musicSource = null; }
+  }
+  if (!_musicSource) {
+    audio.volume = 0;
+    _fadeElement(audio, target, 3000);
+  }
+
+  // Aynı şarkı önceki sayfada çalıyorsa kaldığı yerden devam et
+  try {
+    const pos = JSON.parse(sessionStorage.getItem(MUSIC_POS_KEY) || 'null');
+    if (pos && pos.track === track.id && pos.t > 0) {
+      audio.addEventListener('loadedmetadata', () => {
+        if (pos.t < audio.duration - 1) audio.currentTime = pos.t;
+      }, { once: true });
+    }
+  } catch (e) {}
+
+  // Seçili şarkı yüklenemezse (ör. çevrimdışı ve henüz indirilmemiş) önbellekteki başka bir şarkıya geç
+  const tried = new Set([track.id]);
+  audio.addEventListener('error', () => _musicFallback(audio, tried));
+  // İlk kez çalınca diğer şarkıları da arka planda indir: sonra internetsiz de hepsi çalar
+  audio.addEventListener('playing', _cacheAllSongs, { once: true });
+
+  audio.play().catch(err => console.warn('RAF× müzik çalınamadı:', err && err.message));
+}
+
+const MUSIC_CACHE_NAME = 'rafx-music-v1';   // sw.js içindeki MUSIC_CACHE ile aynı olmalı
+const _songUrl = t => new URL(t.src, location.href).href;
+
+async function _musicFallback(audio, tried) {
+  if (_musicAudio !== audio || !('caches' in window)) return;
+  let cachedUrls = [];
+  try {
+    const c = await caches.open(MUSIC_CACHE_NAME);
+    cachedUrls = (await c.keys()).map(r => r.url);
+  } catch (e) { return; }
+  const alt = MUSIC_TRACK_LIST.find(t => !tried.has(t.id) && cachedUrls.includes(_songUrl(t)));
+  if (!alt || _musicAudio !== audio) return;
+  tried.add(alt.id);
+  _musicTrackId = alt.id;          // konum kaydı çalan şarkıya yazılsın; kullanıcının seçimi değişmez
+  audio.src = alt.src;
+  audio.play().catch(() => {});
+}
+
+function _cacheAllSongs() {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!sw || !navigator.onLine) return;
+  sw.postMessage({ type: 'cache-music', urls: MUSIC_TRACK_LIST.map(_songUrl) });
 }
 
 function stopAmbientMusic() {
   if (!_musicGain) return;
-  clearTimeout(_musicNoteTimer);
-  _musicNoteTimer = null;
-  const ctx = actx();
-  _musicGain.gain.cancelScheduledValues(ctx.currentTime);
-  _musicGain.gain.setValueAtTime(_musicGain.gain.value, ctx.currentTime);
-  _musicGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+  _saveMusicPos();
+  const ctx    = actx();
+  const gain   = _musicGain;
+  const audio  = _musicAudio;
+  const source = _musicSource;
+  _musicGain = null; _musicAudio = null; _musicSource = null;
+  gain.gain.cancelScheduledValues(ctx.currentTime);
+  gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+  if (!source && audio) _fadeElement(audio, 0, 1500);
   setTimeout(() => {
-    _musicNodes.forEach(n => { try { n.stop(); } catch(e) {} });
-    _musicNodes = [];
-    try { _musicGain.disconnect(); } catch(e) {}
-    _musicGain = null;
+    try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
+    try { source && source.disconnect(); } catch (e) {}
+    try { gain.disconnect(); } catch (e) {}
   }, 1600);
 }
+
+window.addEventListener('pagehide', _saveMusicPos);
 
 // Do Re Mi Fa Sol La Si Do Re Mi (C4–E5)
 const SCALE_FREQS = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3, 587.3, 659.3];

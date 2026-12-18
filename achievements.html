@@ -2,12 +2,12 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';})();</script>
+<script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';document.documentElement.dataset.primes=localStorage.getItem('rafx_prime_colors')==='off'?'off':'on';})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAF× — Başarımlar</title>
 <link rel="stylesheet" href="dist/style.min.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#d4f03c">
+<meta name="theme-color" content="#15110d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RAF×">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -29,7 +29,7 @@
 <div class="settings-page">
 
   <header class="settings-header">
-    <a href="profile.html" class="back-link"><span class="back-arrow">←</span> geri</a>
+    <a href="profile.html" class="back-link" aria-label="Geri"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
     <div class="game-logo">RAF<span class="x">×</span></div>
     <span class="settings-page-title">Başarımlar</span>
     <div class="header-spacer"></div>
@@ -130,7 +130,7 @@ function showAchDetail(id) {
   if (!a) return;
   const unlocked = getUnlockedIds().has(id);
 
-  document.getElementById('ach-sheet-icon').textContent  = a.icon;
+  document.getElementById('ach-sheet-icon').innerHTML    = achIcon(a);
   document.getElementById('ach-sheet-icon').className    = 'ach-sheet-icon' + (unlocked ? '' : ' locked');
   document.getElementById('ach-sheet-name').textContent  = a.name;
   document.getElementById('ach-sheet-desc').textContent  = a.desc;
@@ -169,7 +169,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const on = unlocked.has(a.id);
     const idx = on ? unlockedIdx++ : 0;
     return `<div class="pp-ach-chip${on ? ' on' : ''}" ${on ? `style="--i:${idx}"` : ''} title="${a.desc}" onclick="showAchDetail('${a.id}')">
-      <span class="pp-ach-icon">${a.icon}</span>
+      <span class="pp-ach-icon">${achIcon(a)}</span>
       <span class="pp-ach-name">${a.name}</span>
     </div>`;
   }).join('');

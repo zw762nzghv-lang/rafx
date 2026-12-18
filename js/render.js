@@ -48,7 +48,7 @@ function burstParticles(shelfEl) {
   const rect = shelfEl.getBoundingClientRect();
   const cx = rect.left + rect.width  / 2;
   const cy = rect.top  + rect.height / 2;
-  const COLORS = ['#4dfa7a','#fbbf24','#d4f03c','#60a5fa','#f87171','#a78bfa'];
+  const COLORS = ['#f7d996','#d9a44a','#8a5f1f','#d4432c','#e9b326','#2f7d4e'];
   for (let i = 0; i < 14; i++) {
     const p = document.createElement('div');
     p.className = 'shelf-particle';
@@ -101,6 +101,7 @@ function render(skipSound = false) {
   const page = document.querySelector('.game-page');
   const scrollTop = page ? page.scrollTop : 0;
   area.innerHTML = '';
+  area.dataset.mode = gameMode;
 
   const correct = shelves.filter(s => {
     const p = product(s.nums);
@@ -171,14 +172,23 @@ function render(skipSound = false) {
     const isPesShelf = pesShelfIds.has(shelf.id);
     const showSeal   = !isPesShelf && (justDone || completingIds.has(shelf.id) || prevLocked.has(shelf.id));
     const sealCls    = 'shelf-seal' + (justDone ? ' stamping' : '');
+    const sealDigits = String(shelf.target).length;
     const sealHtml   = showSeal
-      ? `<div class="${sealCls}" aria-hidden="true"><span class="seal-check">✓</span><span class="seal-num">${shelf.target}</span></div>`
+      ? `<div class="${sealCls}" aria-hidden="true"><svg viewBox="0 0 64 64">
+          <defs><path id="seal-path-${shelf.id}" d="M32 32m-26 0a26 26 0 1 1 52 0a26 26 0 1 1-52 0"/></defs>
+          <circle class="seal-rim" cx="32" cy="32" r="31"/>
+          <text class="seal-ring"><textPath href="#seal-path-${shelf.id}" textLength="160" lengthAdjust="spacing">MÜHÜRLÜ · RAF× · MÜHÜRLÜ · RAF× ·</textPath></text>
+          <circle class="seal-groove" cx="32" cy="32" r="21.5"/>
+          <circle class="seal-face" cx="32" cy="32" r="20"/>
+          <ellipse class="seal-shine" cx="26" cy="24" rx="10" ry="5" transform="rotate(-30 26 24)"/>
+          <text class="seal-num d${sealDigits}" x="32" y="32" text-anchor="middle" dominant-baseline="central">${shelf.target}</text>
+        </svg></div>`
       : '';
 
     el.innerHTML = `
       ${sealHtml}
       <div class="shelf-top">
-        <span class="shelf-num">Raf ${shelfIdx + 1}</span>
+        <span class="shelf-num">Raf ${String(shelfIdx + 1).padStart(2, '0')}</span>
         <span class="shelf-target">${shelf.target}</span>
       </div>
       <div class="numbers-row" id="row-${shelf.id}">
@@ -214,6 +224,7 @@ function render(skipSound = false) {
       const chip = document.createElement('div');
       chip.className      = 'num-chip' + (pesShelfIds.has(shelf.id) ? ' pes-chip' : '');
       chip.textContent    = num;
+      chip.dataset.p      = num;
       chip.dataset.shelfId = shelf.id;
       chip.dataset.numIdx  = idx;
       if (!shelf.locked && !isAnimating) {
