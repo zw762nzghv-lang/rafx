@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';document.documentElement.dataset.primes=localStorage.getItem('rafx_prime_colors')==='off'?'off':'on';})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAF× — Çarpım Bulmacası</title>
+<link rel="stylesheet" href="dist/style.min.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RAF×">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+
+<!-- SEO -->
+<meta name="description" content="RAF× — Ücretsiz çarpım bulmacası oyunu. Sayıları sürükle, rafları hedef çarpımla eşitle, kazan. Kolay · Orta · Zor, Normal · Süre Sınırı · Sonsuz mod.">
+<meta name="keywords" content="çarpım bulmacası, matematik oyunu, bulmaca oyunu, sayı oyunu, çarpım tablosu, RAF, eğitici oyun, zeka oyunu">
+<meta name="author" content="RAF×">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="pBnDFkcJVhdK2CviImtxMLCGWLPEghedCFNo5Gbp8ew" />
+<link rel="canonical" href="https://rafxmat.github.io/x/">
+
+<!-- Open Graph -->
+<meta property="og:type"        content="website">
+<meta property="og:site_name"   content="RAF×">
+<meta property="og:locale"      content="tr_TR">
+<meta property="og:title"       content="RAF× — Çarpım Bulmacası">
+<meta property="og:description" content="Sayıları sürükle, rafları hedef çarpımla eşitle, kazan. Üç zorluk ve üç oyun modu seni bekliyor.">
+<meta property="og:url"         content="https://rafxmat.github.io/x/">
+<meta property="og:image"       content="https://rafxmat.github.io/x/icons/og-image.png">
+
+<!-- Twitter Card -->
+<meta name="twitter:card"        content="summary">
+<meta name="twitter:title"       content="RAF× — Çarpım Bulmacası">
+<meta name="twitter:description" content="Ücretsiz çarpım bulmacası — sayıları sürükle, rafları doldur, kazan!">
+<meta name="twitter:image"       content="https://rafxmat.github.io/x/icons/og-image.png">
+
+<!-- JSON-LD: Yapısal veri -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "RAF× — Çarpım Bulmacası",
+  "description": "Sayıları sürükle, rafları hedef çarpımla eşitle ve tüm bulmacayı çöz. Kolay, Orta ve Zor zorluklar; Normal, Süre Sınırı ve Sonsuz oyun modları.",
+  "applicationCategory": "Game",
+  "genre": ["Puzzle", "Educational"],
+  "inLanguage": "tr",
+  "operatingSystem": "Web Browser",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+  "featureList": [
+    "3 zorluk seviyesi: Kolay, Orta, Zor",
+    "3 oyun modu: Normal, Süre Sınırı, Sonsuz",
+    "Günlük bulmaca",
+    "Başarım sistemi",
+    "Çevrimdışı oynanabilir (PWA)"
+  ]
+}
+</script>
+<script src="dist/core.bundle.min.js" defer></script>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FNB9PJZTYT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FNB9PJZTYT');
+</script>
+<script>/* Oyundan menüye dönüşte tahta, geldiği zorluk kartına küçülür (erken kayıt şart) */
+addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(function(){});v.finished.catch(function(){});
+var f=window.navigation&&navigation.activation&&navigation.activation.from;if(!f||!/\/game\.html/.test(f.url))return;
+var u=new URL(f.url),d=u.searchParams.get('d');if(!d||u.searchParams.has('daily')||u.searchParams.has('level'))return;
+var el=document.querySelector('.diff-card.'+d.replace(/[^a-z]/g,''));if(!el)return;
+var r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+el.style.viewTransitionName='board';var c=function(){el.style.viewTransitionName=''};v.finished.then(c,c);});</script>
+<link rel="expect" href="#vt-cards-ready" blocking="render">
+</head>
+<body>
+
+<div class="landing">
+
+  <!-- ── Navigasyon ── -->
+  <nav class="site-nav">
+    <a href="profile.html" class="nav-profile-icon-btn" id="nav-profile-icon-btn" title="Profil" aria-label="Profil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+    </a>
+    <div class="nav-right">
+      <div class="nav-brand">RAF<span class="x">×</span></div>
+      <div class="nav-controls">
+        <a href="settings.html" class="nav-btn nav-btn-icon" title="Ayarlar" aria-label="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <h1 class="hero-logo" aria-label="RAF×">RAF<span class="x" aria-hidden="true"><span>×</span></span></h1>
+    <p class="hero-tagline">Asalları rafa diz &nbsp;·&nbsp; Çarpımı tuttur &nbsp;·&nbsp; Mühürle</p>
+    <div class="hero-shelf" aria-hidden="true">
+      <span class="num-chip" data-p="2">2</span><span class="op">×</span><span class="num-chip" data-p="3">3</span><span class="op">×</span><span class="num-chip" data-p="5">5</span>
+      <span class="hero-plate">30</span>
+    </div>
+    <div class="hero-greeting" id="hero-greeting" style="display:none"></div>
+    <div class="hero-badges" id="hero-badges"><!-- JS --></div>
+  </section>
+
+  <!-- ── Oyna: Mod + Zorluk ── -->
+  <section class="play-section" aria-labelledby="play-title">
+    <div class="sec-head">
+      <h2 id="play-title">Tezgâhı seç</h2>
+      <span class="lbl">12 raf · her biri 2 ya da 3 blok</span>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Oyun modu">
+      <button class="mode-tab active" data-mode="normal" onclick="selectMode('normal')" role="tab" aria-selected="true">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Normal
+      </button>
+      <button class="mode-tab" data-mode="timed" onclick="selectMode('timed')" role="tab" aria-selected="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18.5 7 20 5.5"/></svg> Süreli
+      </button>
+      <button class="mode-tab" data-mode="endless" onclick="selectMode('endless')" role="tab" aria-selected="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4Zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4Z"/></svg> Sonsuz
+      </button>
+    </div>
+
+    <p class="mode-hint" id="mode-hint">Klasik bulmaca — 12 rafı en hızlı ve az hamlede tamamla.</p>
+
+    <div class="diff-cards">
+
+      <a href="game.html?d=easy&m=normal" class="diff-card easy">
+        <div class="diff-card-body">
+          <div class="diff-card-top">
+            <span class="diff-card-name">Kolay</span>
+            <span class="diff-card-tag">Asallar 2–7</span>
+          </div>
+          <p class="diff-card-desc">İkili ve üçlü raflar karışık · 4 farklı asal</p>
+          <div class="diff-card-record" id="rec-easy">En iyi kayıt yok</div>
+        </div>
+        <div class="diff-card-blocks">
+          <span class="num-chip" data-p="2" aria-hidden="true">2</span><span class="num-chip" data-p="3" aria-hidden="true">3</span><span class="num-chip" data-p="5" aria-hidden="true">5</span><span class="num-chip" data-p="7" aria-hidden="true">7</span>
+          <span class="diff-card-go">Başla <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+
+      <a href="game.html?d=medium&m=normal" class="diff-card medium">
+        <div class="diff-card-body">
+          <div class="diff-card-top">
+            <span class="diff-card-name">Orta</span>
+            <span class="diff-card-tag">Asallar 2–13</span>
+          </div>
+          <p class="diff-card-desc">İkili ve üçlü raflar karışık · 6 farklı asal</p>
+          <div class="diff-card-record" id="rec-medium">En iyi kayıt yok</div>
+        </div>
+        <div class="diff-card-blocks">
+          <span class="num-chip" data-p="2" aria-hidden="true">2</span><span class="num-chip" data-p="3" aria-hidden="true">3</span><span class="num-chip" data-p="5" aria-hidden="true">5</span><span class="num-chip" data-p="7" aria-hidden="true">7</span><span class="num-chip" data-p="11" aria-hidden="true">11</span><span class="num-chip" data-p="13" aria-hidden="true">13</span>
+          <span class="diff-card-go">Başla <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+
+      <a href="game.html?d=hard&m=normal" class="diff-card hard">
+        <div class="diff-card-body">
+          <div class="diff-card-top">
+            <span class="diff-card-name">Zor</span>
+            <span class="diff-card-tag">Asallar 2–19</span>
+          </div>
+          <p class="diff-card-desc">İkili ve üçlü raflar karışık · 8 farklı asal</p>
+          <div class="diff-card-record" id="rec-hard">En iyi kayıt yok</div>
+        </div>
+        <div class="diff-card-blocks">
+          <span class="num-chip" data-p="2" aria-hidden="true">2</span><span class="num-chip" data-p="3" aria-hidden="true">3</span><span class="num-chip" data-p="5" aria-hidden="true">5</span><span class="num-chip" data-p="7" aria-hidden="true">7</span><span class="num-chip" data-p="11" aria-hidden="true">11</span><span class="num-chip" data-p="13" aria-hidden="true">13</span><span class="num-chip" data-p="17" aria-hidden="true">17</span><span class="num-chip" data-p="19" aria-hidden="true">19</span>
+          <span class="diff-card-go">Başla <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </div>
+  <span id="vt-cards-ready" hidden></span>
+  </section>
+
+  <div class="home-split">
+    <!-- ── Macera Modu ── -->
+    <a href="map.html" class="adventure-row" id="adventure-row">
+      <div class="adventure-row-left">
+        <span class="adventure-row-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 9 4l6 2.5L20 4v13.5L15 20l-6-2.5L4 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
+        <div class="adventure-row-meta">
+          <span class="adventure-row-label">Macera</span>
+          <span class="adventure-row-sub" id="adventure-sub">100 seviye · 10 bölüm · keşfetmeye başla</span>
+        </div>
+      </div>
+      <div class="adventure-row-right">
+        <span class="adventure-row-progress" id="adventure-progress"></span>
+        <span class="adventure-row-cta">Oyna</span>
+      </div>
+    </a>
+
+    <!-- ── Günlük Bulmaca ── -->
+    <div class="daily-row" id="daily-row" onclick="openDailyModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDailyModal()}">
+      <div class="daily-row-left">
+        <span class="daily-row-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9.5 14.5h5"/></svg></span>
+        <div class="daily-row-meta">
+          <span class="daily-row-label">Günlük Bulmaca</span>
+          <span class="daily-row-date" id="daily-date"></span>
+        </div>
+      </div>
+      <div class="daily-row-right">
+        <div class="daily-row-dots" id="daily-row-dots"><!-- JS --></div>
+        <span class="daily-row-cta">Oyna</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Günlük Bulmaca Modalı -->
+  <div id="daily-modal" onclick="if(event.target===this)closeDailyModal()">
+    <div class="daily-modal-card" role="dialog" aria-modal="true" aria-labelledby="daily-modal-title">
+      <div class="daily-modal-header">
+        <div class="dm-cal" aria-hidden="true">
+          <span class="dm-cal-month" id="dm-cal-month"></span>
+          <span class="dm-cal-day" id="dm-cal-day"></span>
+        </div>
+        <div class="dm-head-text">
+          <div class="daily-modal-title" id="daily-modal-title">Günlük Bulmaca</div>
+          <div class="daily-modal-date" id="daily-modal-date"></div>
+        </div>
+        <button class="daily-modal-close" onclick="closeDailyModal()" aria-label="Kapat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="dm-progress" id="dm-progress"></div>
+      <div class="daily-modal-diffs" id="daily-modal-diffs"><!-- JS --></div>
+      <div class="dm-foot" id="dm-foot"></div>
+    </div>
+  </div>
+
+  <footer class="landing-footer">
+    RAF× &nbsp;·&nbsp; Çarpım Bulmacası &nbsp;·&nbsp; 2026
+  </footer>
+
+</div><!-- /landing -->
+
+
+<script>
+/* ════ MOD SEÇİMİ ════ */
+let selectedMode = 'normal';
+
+const MODE_HINTS = {
+  normal:  'Klasik bulmaca — 12 rafı en hızlı ve az hamlede tamamla.',
+  timed:   'Geri sayım başlar — süre dolmadan 12 rafın hepsini mühürle.',
+  endless: 'Raflar tamamlandıkça yenisi gelir — ne kadar sürer?',
+};
+
+function selectMode(mode) {
+  selectedMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t =>
+    { t.classList.toggle('active', t.dataset.mode === mode); t.setAttribute('aria-selected', t.dataset.mode === mode); }
+  );
+  const hint = document.getElementById('mode-hint');
+  if (hint) hint.textContent = MODE_HINTS[mode];
+  updateDiffLinks();
+}
+
+function updateDiffLinks() {
+  ['easy', 'medium', 'hard'].forEach(d => {
+    const card = document.querySelector(`.diff-card.${d}`);
+    if (card) card.href = `game.html?d=${d}&m=${selectedMode}`;
+  });
+}
+
+/* ════ GÜNLÜK BULMACA ════ */
+const DAILY_DIFFS = [
+  { key: 'easy',   label: 'Kolay' },
+  { key: 'medium', label: 'Orta'  },
+  { key: 'hard',   label: 'Zor'   },
+];
+
+function buildDailyRow() {
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const dateEl = document.getElementById('daily-date');
+  if (dateEl) dateEl.textContent = dateStr;
+
+  // Üç zorluk için tamamlanma noktaları
+  const dots = document.getElementById('daily-row-dots');
+  if (dots) {
+    dots.innerHTML = DAILY_DIFFS.map(({ key }) => {
+      const result = getDailyResult(key);
+      const played = !!result;
+      const stars  = played ? result.stars : 0;
+      const label = {easy:'Kolay',medium:'Orta',hard:'Zor'}[key];
+      if (played) {
+        return `<span class="daily-dot ${key} played" title="${label}">${'★'.repeat(stars)}<span class="daily-dot-empty">${'★'.repeat(3-stars)}</span></span>`;
+      }
+      return `<span class="daily-dot ${key}" title="${label}">·</span>`;
+    }).join('');
+  }
+}
+
+const DM_META = {
+  easy:   { primes: [2, 3, 5, 7],            note: 'Asallar 2–7'  },
+  medium: { primes: [2, 3, 5, 7, 11, 13],    note: 'Asallar 2–13' },
+  hard:   { primes: [2, 3, 5, 7, 11, 13, 17, 19], note: 'Asallar 2–19' },
+};
+let _dmTimer = null;
+
+function dmCountdown() {
+  const el = document.getElementById('dm-foot');
+  if (!el) return;
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  let t = Math.max(0, Math.floor((next - now) / 1000));
+  const h = String(Math.floor(t / 3600)).padStart(2, '0');
+  const m = String(Math.floor(t % 3600 / 60)).padStart(2, '0');
+  const sec = String(t % 60).padStart(2, '0');
+  el.innerHTML = `${rafxIcon('timer')}<span>Yeni bulmacalara</span><b>${h}:${m}:${sec}</b>`;
+}
+
+function openDailyModal() {
+  const today = new Date();
+  document.getElementById('daily-modal-date').textContent =
+    today.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('dm-cal-month').textContent =
+    today.toLocaleDateString('tr-TR', { month: 'short' }).replace('.', '');
+  document.getElementById('dm-cal-day').textContent = today.getDate();
+
+  let doneCount = 0;
+  const container = document.getElementById('daily-modal-diffs');
+  container.innerHTML = DAILY_DIFFS.map(({ key, label }) => {
+    const result = getDailyResult(key);
+    const played = !!result;
+    if (played) doneCount++;
+    const stars  = played ? result.stars : 0;
+    const meta   = DM_META[key];
+    const coins  = [0, 1, 2].map(i => `<span class="dm-coin${i < stars ? ' on' : ''}">${rafxIcon('star')}</span>`).join('');
+    return `
+      <a href="game.html?d=${key}&daily=1" class="daily-modal-diff dm-row${played ? ' played' : ''}" data-diff="${key}"
+         aria-label="${label} günlük bulmaca${played ? ', tamamlandı, ' + stars + ' yıldız' : ', oynanmadı'}">
+        <div class="dm-row-main">
+          <div class="dm-row-top">
+            <span class="dm-row-name">${label}</span>
+            <span class="dm-row-note">${meta.note}</span>
+          </div>
+          <div class="dm-row-chips" aria-hidden="true">${meta.primes.map(n => `<span class="num-chip" data-p="${n}">${n}</span>`).join('')}</div>
+          <div class="dm-row-meta">${played
+            ? `<b>${formatTime(result.time)}</b> · ${result.moves} hamle`
+            : 'Henüz oynanmadı'}</div>
+        </div>
+        <div class="dm-row-side">
+          <div class="dm-coins" aria-hidden="true">${coins}</div>
+          ${played
+            ? `<span class="dm-stamp" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`
+            : `<span class="dm-play" aria-hidden="true">${rafxIcon('play')}</span>`}
+        </div>
+      </a>`;
+  }).join('');
+
+  document.getElementById('dm-progress').innerHTML = `
+    <div class="dm-notches">${[0, 1, 2].map(i => `<i class="${i < doneCount ? 'on' : ''}"></i>`).join('')}</div>
+    <span><b>${doneCount}</b> / 3 tamamlandı</span>`;
+
+  dmCountdown();
+  clearInterval(_dmTimer);
+  _dmTimer = setInterval(dmCountdown, 1000);
+  document.getElementById('daily-modal').classList.add('show');
+}
+
+function closeDailyModal() {
+  clearInterval(_dmTimer);
+  document.getElementById('daily-modal').classList.remove('show');
+}
+
+/* ════ HERO BADGES ════ */
+
+/* ════ BAŞLAT ════ */
+window.addEventListener('DOMContentLoaded', () => {
+  // Rekorları yükle
+  ['easy', 'medium', 'hard'].forEach(d => {
+    const rec = getRecord(d);
+    const el  = document.getElementById('rec-' + d);
+    if (!el) return;
+    if (rec && rec.bestTime) {
+      el.innerHTML = `<b>${formatTime(rec.bestTime)}</b> &nbsp;·&nbsp; <b>${rec.bestMoves}</b> hamle`;
+      el.classList.add('has-record');
+    }
+  });
+
+  updateDiffLinks();
+  buildDailyRow();
+
+  // Macera modu ilerlemesi
+  (function buildAdventureRow() {
+    if (typeof getCompletedCount !== 'function') return;
+    const done = getCompletedCount();
+    const stars = getTotalStars();
+    const progEl = document.getElementById('adventure-progress');
+    const subEl  = document.getElementById('adventure-sub');
+    if (done > 0) {
+      if (progEl) progEl.innerHTML = `<b>${done}</b>/100 · ${rafxIcon('star')} <b>${stars}</b>`;
+      if (subEl)  subEl.textContent = 'Yolculuğuna devam et';
+    } else {
+      if (progEl) progEl.textContent = '';
+    }
+  })();
+
+  (function buildHeroBadges() {
+    const s  = getStats();
+    const el = document.getElementById('hero-badges');
+    const cur = getCurrentStreak(s);
+    if (!el || cur < 1) return;
+    el.innerHTML = `<span class="hero-badge">${rafxIcon('streak')} ${cur} günlük seri</span>`;
+  })();
+
+  (function buildHeroGreeting() {
+    if (typeof getProfile !== 'function') return;
+    const p = getProfile();
+    if (!p.name) return;
+    const el = document.getElementById('hero-greeting');
+    if (!el) return;
+    const isImg = typeof isAvatarImage === 'function' && isAvatarImage(p.avatar);
+    const avatarHTML = isImg
+      ? `<img src="${p.avatar}" alt="" class="hero-greeting-avatar-img">`
+      : `<span class="hero-greeting-avatar">${p.avatar}</span>`;
+    el.innerHTML = `${avatarHTML} Merhaba, ${p.name}!`;
+    el.style.display = '';
+  })();
+});
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+
+<!-- Başarım Detay Sheet -->
+<div id="ach-sheet-overlay" class="ach-sheet-overlay" onclick="if(event.target===this)closeAchSheet()">
+  <div class="ach-sheet-card">
+    <div class="ach-sheet-handle"></div>
+    <div class="ach-sheet-icon" id="ach-sheet-icon"></div>
+    <div class="ach-sheet-name" id="ach-sheet-name"></div>
+    <div class="ach-sheet-desc" id="ach-sheet-desc"></div>
+    <div class="ach-sheet-status" id="ach-sheet-status"></div>
+  </div>
+</div>
+
+<script>
+function showAchDetail(id) {
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (!a) return;
+  const unlocked = getUnlockedIds().has(id);
+  document.getElementById('ach-sheet-icon').innerHTML    = achIcon(a);
+  document.getElementById('ach-sheet-icon').className    = 'ach-sheet-icon' + (unlocked ? '' : ' locked');
+  document.getElementById('ach-sheet-name').textContent  = a.name;
+  document.getElementById('ach-sheet-desc').textContent  = a.desc;
+  document.getElementById('ach-sheet-status').textContent = unlocked ? '✓ Kazanıldı' : 'Henüz kazanılmadı';
+  document.getElementById('ach-sheet-status').className   = 'ach-sheet-status ' + (unlocked ? 'unlocked' : 'locked');
+  document.getElementById('ach-sheet-overlay').classList.add('show');
+}
+function closeAchSheet() {
+  document.getElementById('ach-sheet-overlay').classList.remove('show');
+}
+</script>
+
+</body>
+</html>
