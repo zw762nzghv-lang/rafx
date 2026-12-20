@@ -449,6 +449,18 @@ window.addEventListener('DOMContentLoaded', () => {
 
   initMathBg();
 
+  // Macera bölümü: çıkış düğmeleri menü yerine haritaya döner
+  if (currentLevel > 0) {
+    document.querySelectorAll('.pause-action.quit, .pes-actions a[href="index.html"], .fail-actions a[href="index.html"]').forEach(a => {
+      a.href = 'map.html';
+      if (a.classList.contains('btn')) a.innerHTML = rafxIcon('map') + ' Harita';
+    });
+  }
+
+  // Müzik: ilk etkileşimde başlat (AudioContext politikası).
+  // Tanıtım ve "günlük bulmaca bitti" ekranlarından önce kurulmalı; onlar erken çıkıyor.
+  startMusicOnFirstGesture();
+
   if (isDailyMode) {
     const result = getDailyResult(difficulty);
     if (result) { showDailyDoneScreen(result); return; }
@@ -460,9 +472,4 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   initGame();
-
-  // Müzik: ilk etkileşimde başlat (AudioContext policy)
-  if (isMusicOn()) {
-    document.addEventListener('pointerdown', startAmbientMusic, { once: true });
-  }
 });

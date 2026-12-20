@@ -11,9 +11,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RAF×">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="robots" content="noindex, nofollow">
-<script src="dist/core.bundle.min.js" defer></script>
+<script>/* Bölümden haritaya dönüşte tahta, oynanan seviyenin düğümüne küçülür (erken kayıt şart) */
+window.__vtFromLevel=(function(){try{var f=window.navigation&&navigation.activation&&navigation.activation.from;var u=new URL(f?f.url:document.referrer);
+return /\/game\.html$/.test(u.pathname)?(parseInt(u.searchParams.get('level'))||0):0;}catch(_){return 0;}})();
+addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(function(){});v.finished.catch(function(){});
+if(!window.__vtFromLevel)return;var el=document.querySelector('.level-node[data-level="'+window.__vtFromLevel+'"]');if(!el)return;
+var r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+el.style.viewTransitionName='board';var c=function(){el.style.viewTransitionName=''};v.finished.then(c,c);});</script>
+<link rel="expect" href="#vt-map-ready" blocking="render">
 </head>
 <body>
 
@@ -75,6 +82,7 @@
   </div>
 </div>
 
+<script src="dist/core.bundle.min.js"></script>
 <script>
 /* ════ ARKA PLAN ════ */
 (function initMathBg() {
@@ -194,8 +202,12 @@ function buildMap() {
   document.getElementById('total-stars').textContent     = getTotalStars();
   document.getElementById('completed-count').textContent = getCompletedCount();
 
-  // İlk açık seviyeye otomatik scroll
-  setTimeout(() => {
+  // Bölümden dönüldüyse o seviye hemen ortada olsun (tahta oraya küçülecek);
+  // değilse ilk açık seviyeye yumuşak kaydır
+  const backEl = window.__vtFromLevel && path.querySelector('.level-node[data-level="' + window.__vtFromLevel + '"]');
+  if (backEl) {
+    backEl.scrollIntoView({ behavior: 'instant', block: 'center' });
+  } else setTimeout(() => {
     const nextEl = path.querySelector('.level-node.next');
     if (nextEl) nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 200);
@@ -237,8 +249,9 @@ function closeLevelPreview() {
 }
 
 /* ════ BAŞLAT ════ */
-window.addEventListener('DOMContentLoaded', buildMap);
+buildMap();
 </script>
+<span id="vt-map-ready" hidden></span>
 
 <script>
 if ('serviceWorker' in navigator) {

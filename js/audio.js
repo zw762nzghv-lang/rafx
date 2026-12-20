@@ -199,6 +199,24 @@ function stopAmbientMusic() {
 
 window.addEventListener('pagehide', _saveMusicPos);
 
+/* Tarayıcılar sayfa açılır açılmaz ses çalmaya izin vermez: müzik açıksa
+   ilk dokunuşta ya da tuş basışında başlat. skipSelector içindeki öğeler
+   (ör. kendi Çal/Durdur düğmesi) bu işi kendisi yapar, atlanır. */
+function startMusicOnFirstGesture(skipSelector) {
+  if (!isMusicOn()) return;
+  const remove = () => {
+    document.removeEventListener('pointerdown', go, true);
+    document.removeEventListener('keydown', go, true);
+  };
+  function go(e) {
+    if (skipSelector && e.target && e.target.closest && e.target.closest(skipSelector)) return;
+    remove();
+    if (isMusicOn()) startAmbientMusic();
+  }
+  document.addEventListener('pointerdown', go, true);
+  document.addEventListener('keydown', go, true);
+}
+
 // Do Re Mi Fa Sol La Si Do Re Mi (C4–E5)
 const SCALE_FREQS = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3, 587.3, 659.3];
 

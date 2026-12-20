@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#15110d">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FNB9PJZTYT"></script>
 <script>
@@ -84,7 +85,7 @@
     <div class="settings-section">
       <div class="settings-section-label">Oyun</div>
 
-      <div class="settings-row">
+      <div class="settings-row settings-row-music" id="sfx-row">
         <div class="settings-row-icon">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="3,7 8,7 12,3 12,17 8,13 3,13" fill="currentColor" stroke="none" opacity="0.25"/>
@@ -94,10 +95,16 @@
         </div>
         <div class="settings-row-info">
           <div class="settings-row-label">Ses Efektleri</div>
-          <div class="settings-row-desc">Sürükleme, doğru ve kazanma sesleri</div>
+          <div class="settings-row-desc" id="sfx-desc">Sürükleme, doğru ve kazanma sesleri</div>
         </div>
-        <div class="music-slider-wrap">
-          <input type="range" class="music-slider" id="sfx-slider" min="0" max="100" step="1" oninput="onSfxSlider(this.value)">
+        <button type="button" class="music-play-btn" id="sfx-toggle" aria-pressed="true" onclick="onSfxToggle()">
+          <svg class="ic-play" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor" stroke="none"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.6 6.6 0 0 1 0 9.6"/></svg>
+          <svg class="ic-stop" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor" stroke="none"/><path d="M13 8l4 4M17 8l-4 4"/></svg>
+          <span class="music-play-txt" id="sfx-toggle-txt">Kapat</span>
+        </button>
+        <div class="music-slider-wrap music-vol" id="sfx-vol">
+          <span class="music-vol-label" aria-hidden="true">Ses</span>
+          <input type="range" class="music-slider" id="sfx-slider" min="0" max="100" step="1" aria-label="Efekt sesi" oninput="onSfxSlider(this.value)" onchange="onSfxSliderEnd(this.value)">
           <span class="music-slider-val" id="sfx-slider-val">80</span>
         </div>
       </div>
@@ -280,6 +287,49 @@ function onSfxSlider(v) {
   if (slider) setSliderFill(slider);
 }
 
+const SFX_LAST_KEY = 'rafx_sfx_last';   // kapatmadan önceki efekt sesi düzeyi
+
+/* Kaydırıcı 0'da bırakılırsa efektler kapanır; tekrar açınca 80'den başlar */
+function onSfxSliderEnd(v) {
+  if (parseInt(v) === 0) {
+    localStorage.setItem(SFX_LAST_KEY, '80');
+    updateSfxUI();
+  } else {
+    sndCorrect(0);   // yeni ses düzeyini duyur
+  }
+}
+
+/* Tek dokunuşla efektleri aç / kapat (açılırken kısa bir örnek ses çalar) */
+function onSfxToggle() {
+  if (getSfxVolume() > 0) {
+    localStorage.setItem(SFX_LAST_KEY, String(getSfxVolume()));
+    setSfxVolume(0);
+  } else {
+    const last = parseInt(localStorage.getItem(SFX_LAST_KEY));
+    setSfxVolume(last > 0 ? last : 80);
+    sndCorrect(0);
+  }
+  updateSfxUI();
+}
+
+function updateSfxUI() {
+  const on   = getSfxVolume() > 0;
+  const row  = document.getElementById('sfx-row');
+  const btn  = document.getElementById('sfx-toggle');
+  const txt  = document.getElementById('sfx-toggle-txt');
+  const desc = document.getElementById('sfx-desc');
+  const vol  = document.getElementById('sfx-vol');
+  if (row) row.classList.toggle('is-off', !on);
+  if (vol) vol.hidden = !on;
+  if (btn) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Ses efektlerini kapat' : 'Ses efektlerini aç');
+  }
+  if (txt)  txt.textContent = on ? 'Kapat' : 'Aç';
+  if (desc) desc.textContent = on ? 'Açık · sürükleme, doğru ve kazanma sesleri' : 'Kapalı · oyunda efekt sesi çalmaz';
+  updateSfxSlider();
+}
+
 function installPWA() {
   if (!_deferredInstall) return;
   _deferredInstall.prompt();
@@ -396,8 +446,10 @@ function onSetTrack(track) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  updateSfxSlider();
+  updateSfxUI();
   updateMusicUI();
+  // Müzik açıksa ilk dokunuşta çalmaya başlasın (Çal/Durdur düğmesi kendi işini yapar)
+  startMusicOnFirstGesture('#music-play, #sfx-toggle');
   updateControlBtn();
   updateTrackPill();
   updateHapticToggle();

@@ -570,6 +570,25 @@ function _roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+/* Paylaşım kartı — "Asal Atölye" görünümü: pegboard zemin, pirinç vida logo,
+   rafta yıldız paraları ve pirinç plakalarda süre/hamle */
+function _sharePath(ctx, pts) { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); }
+function _shareStar(ctx, cx, cy, R) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? R * .45 : R, t = -Math.PI / 2 + i * Math.PI / 5; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+  _sharePath(ctx, pts);
+}
+function _shareBrassDisc(ctx, cx, cy, r, tilt) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(tilt);
+  ctx.fillStyle = '#8a5f1f'; ctx.beginPath(); ctx.arc(0, r * .09, r, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(-r * .3, -r * .4, 0, 0, 0, r * 1.2);
+  g.addColorStop(0, '#f7d996'); g.addColorStop(.55, '#d9a44a'); g.addColorStop(1, '#8a5f1f');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = Math.max(1, r * .05);
+  ctx.beginPath(); ctx.arc(0, 0, r * .86, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+
 async function _generateShareCanvas() {
   const W = 640, H = 360, DPR = 2;
   const canvas = document.createElement('canvas');
@@ -579,134 +598,137 @@ async function _generateShareCanvas() {
   ctx.scale(DPR, DPR);
 
   await document.fonts.ready;
+  const F = '"Bricolage Grotesque", "Segoe UI", sans-serif';
 
-  const BG        = '#15110d';
-  const PANEL     = '#211a14';
-  const BORDER    = '#4f4032';
-  const ACCENT    = '#ebb655';
-  const TEXT      = '#f4eadb';
-  const MUTED     = '#b8a78f';
-  const MUTED2    = '#3a2f25';
-  const GOLD      = '#ebb655';
-  const GREEN     = '#93d18a';
-  const RED       = '#ff7a5c';
-  const diffColor = { easy: GREEN, medium: GOLD, hard: RED }[difficulty] || MUTED;
+  const TEXT  = '#f4eadb', MUTED = '#8f7f6a', SOFT = '#d6c6ad';
+  const BRASS = '#ebb655', INK = '#33210a';
+  const tone = { easy: ['#2f7d4e', '#f4efe6', '#184128'], medium: ['#e9b326', '#2a1b05', '#795d14'], hard: ['#d4432c', '#fff6ec', '#6e2317'] }[difficulty]
+            || ['#4f4032', TEXT, '#2a2119'];
 
-  // ── Arka plan ──
-  ctx.fillStyle = BG;
-  ctx.fillRect(0, 0, W, H);
+  // ── Zemin: ceviz + pegboard delikleri + sıcak ışık ──
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#251c15'); bg.addColorStop(1, '#120e0a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) {
+    ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.arc(x, y, 2.3, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,236,200,.035)'; ctx.beginPath(); ctx.arc(x, y + .9, 2.3, 0, 7); ctx.fill();
+  }
+  const glow = ctx.createRadialGradient(150, 70, 0, 150, 70, 320);
+  glow.addColorStop(0, 'rgba(235,182,85,.12)'); glow.addColorStop(1, 'rgba(235,182,85,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  const vig = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .7);
+  vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.45)');
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
 
-  // Radyal parıltı (sol üst, accent)
-  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 300);
-  glow.addColorStop(0, 'rgba(235,182,85,0.08)');
-  glow.addColorStop(1, 'transparent');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-
-  // Arka plan dekoratif sayılar (math-bg tarzı)
-  ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
-  ctx.fillStyle = 'rgba(237,231,217,0.018)';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  [[558,72,7],[92,292,3],[506,304,11],[148,112,5],[52,184,2],[592,196,13]].forEach(([x,y,n]) => ctx.fillText(n,x,y));
-
-  // Dış border
-  ctx.strokeStyle = BORDER;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
-
-  // Üst accent şerit
-  const barG = ctx.createLinearGradient(0, 0, 380, 0);
-  barG.addColorStop(0, ACCENT);
-  barG.addColorStop(1, 'transparent');
-  ctx.fillStyle = barG;
-  ctx.fillRect(0, 0, W, 3);
-
-  // ── RAF× logo ──
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = '800 40px "Bricolage Grotesque", sans-serif';
+  // ── Logo: RAF + pirinç vida başı ──
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 50px ${F}`;
   ctx.fillStyle = TEXT;
-  ctx.fillText('RAF', 40, 64);
-  ctx.fillStyle = ACCENT;
-  ctx.fillText('×', 40 + ctx.measureText('RAF').width, 64);
+  ctx.save(); ctx.translate(36, 78);
+  // harf aralığı -0.06em
+  let lx = 0; for (const ch of 'RAF') { ctx.fillText(ch, lx, 0); lx += ctx.measureText(ch).width - 3; }
+  ctx.restore();
+  const dx = 36 + lx + 22, dy = 61;
+  _shareBrassDisc(ctx, dx, dy, 16, -0.14);
+  ctx.save(); ctx.translate(dx, dy); ctx.rotate(-0.14);
+  ctx.strokeStyle = INK; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(6, 6); ctx.moveTo(6, -6); ctx.lineTo(-6, 6); ctx.stroke();
+  ctx.restore();
 
   // Alt başlık
-  ctx.font = '400 9.5px "Bricolage Grotesque", sans-serif';
-  ctx.fillStyle = MUTED;
-  if (isDailyMode) {
-    const d = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
-    ctx.fillText('GÜNLÜK BULMACA  ·  ' + d, 40, 84);
-  } else {
-    ctx.fillText('ÇARPIM BULMACASI', 40, 84);
-  }
+  ctx.font = `700 10px ${F}`; ctx.fillStyle = BRASS;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2.6px';
+  const sub = isDailyMode
+    ? 'GÜNLÜK BULMACA  ·  ' + new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).toLocaleUpperCase('tr-TR')
+    : 'ÇARPIM BULMACASI';
+  ctx.fillText(sub, 37, 102);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
-  // ── Zorluk rozeti (sağ üst) ──
-  const diffLabel = ({ easy: 'KOLAY', medium: 'ORTA', hard: 'ZOR' }[difficulty] || difficulty.toUpperCase())
-    + (gameMode === 'timed' ? '  · SÜRELİ' : '');
-  ctx.font = '700 9.5px "Bricolage Grotesque", sans-serif';
-  const bw = ctx.measureText(diffLabel).width + 22;
-  const bx = W - bw - 32, by = 46, bh = 22;
-  ctx.fillStyle = diffColor + '1a';
-  _roundRect(ctx, bx, by, bw, bh, 5); ctx.fill();
-  ctx.strokeStyle = diffColor + '55'; ctx.lineWidth = 1;
-  _roundRect(ctx, bx, by, bw, bh, 5); ctx.stroke();
-  ctx.fillStyle = diffColor;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(diffLabel, bx + bw / 2, by + bh / 2);
+  // ── Zorluk: asal blok renginde etiket (sağ üst) ──
+  const diffLabel = ({ easy: 'KOLAY', medium: 'ORTA', hard: 'ZOR' }[difficulty] || String(difficulty).toUpperCase());
+  ctx.font = `800 12px ${F}`;
+  const extra = gameMode === 'timed' ? 'SÜRELİ' : gameMode === 'endless' ? 'SONSUZ' : '';
+  let rx = W - 36;
+  const tag = (txt, fill, ink, edge) => {
+    const w = ctx.measureText(txt).width + 24, x = rx - w, y = 46;
+    ctx.fillStyle = edge; _roundRect(ctx, x, y + 3, w, 26, 7); ctx.fill();
+    ctx.fillStyle = fill; _roundRect(ctx, x, y, w, 26, 7); ctx.fill();
+    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x + w / 2, y + 13.5); rx = x - 8;
+  };
+  tag(diffLabel, tone[0], tone[1], tone[2]);
+  if (extra) tag(extra, '#2a2119', SOFT, '#0b0806');
 
-  // ── Yatay ayırıcı ──
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = BORDER;
-  ctx.fillRect(40, 103, W - 80, 1);
+  // ── Raf paneli ──
+  const px = 36, py = 128, pw = W - 72, ph = 170;
+  ctx.fillStyle = '#0b0806'; _roundRect(ctx, px, py + 5, pw, ph, 14); ctx.fill();
+  ctx.fillStyle = '#1e1813'; _roundRect(ctx, px, py, pw, ph, 14); ctx.fill();
+  ctx.strokeStyle = '#3a2f25'; ctx.lineWidth = 1; _roundRect(ctx, px + .5, py + .5, pw - 1, ph - 1, 14); ctx.stroke();
+  // tahta raf
+  const plankY = py + ph - 24;
+  ctx.save(); _roundRect(ctx, px, py, pw, ph, 14); ctx.clip();
+  const wood = ctx.createLinearGradient(0, plankY, 0, py + ph);
+  wood.addColorStop(0, '#a87a4a'); wood.addColorStop(.45, '#7d5634'); wood.addColorStop(1, '#6e4c30');
+  ctx.fillStyle = wood; ctx.fillRect(px, plankY, pw, 24);
+  ctx.fillStyle = 'rgba(210,176,127,.5)'; ctx.fillRect(px, plankY, pw, 2);
+  ctx.restore();
+  ctx.font = `700 9px ${F}`; ctx.fillStyle = MUTED; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '1.8px';
+  ctx.fillText('SONUÇ', px + 18, py + 24);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
-  // ── Yıldızlar ──
+  // ── Yıldızlar: rafta duran pirinç paralar ──
   const stars = finalStars();
-  ctx.font = '42px "Bricolage Grotesque", serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const coinY = plankY - 34, coinR = 30;
   for (let i = 0; i < 3; i++) {
-    const cx = W / 2 + (i - 1) * 54;
-    ctx.fillStyle   = i < stars ? GOLD : MUTED2;
-    ctx.shadowColor = i < stars ? GOLD : 'transparent';
-    ctx.shadowBlur  = i < stars ? 18 : 0;
-    ctx.fillText('★', cx, 152);
+    const cx = px + 92 + i * 74;
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.beginPath(); ctx.ellipse(cx, plankY + 1, coinR * .9, 4, 0, 0, 7); ctx.fill();
+    if (i < stars) {
+      _shareBrassDisc(ctx, cx, coinY, coinR, (i - 1) * 0.12);
+      ctx.fillStyle = 'rgba(255,243,210,.45)'; _shareStar(ctx, cx, coinY + 1.6, 15); ctx.fill();
+      ctx.fillStyle = INK; _shareStar(ctx, cx, coinY, 15); ctx.fill();
+    } else {
+      // boş yuva
+      ctx.fillStyle = '#15110d'; ctx.beginPath(); ctx.arc(cx, coinY, coinR, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#3a2f25'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(cx, coinY, coinR - 2, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#3a2f25'; _shareStar(ctx, cx, coinY, 13); ctx.fill();
+    }
   }
-  ctx.shadowBlur = 0;
 
-  // ── İstatistik kutuları ──
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const sW = 136, sH = 68, sGap = 14;
-  const sX = (W - 2 * sW - sGap) / 2, sY = 208;
-  [{ val: formatTime(timerSec), label: 'SÜRE' }, { val: String(moves), label: 'HAMLE' }]
-    .forEach((s, i) => {
-      const sx = sX + i * (sW + sGap);
-      ctx.fillStyle = PANEL;
-      _roundRect(ctx, sx, sY, sW, sH, 8); ctx.fill();
-      ctx.strokeStyle = BORDER; ctx.lineWidth = 1;
-      _roundRect(ctx, sx, sY, sW, sH, 8); ctx.stroke();
-      ctx.fillStyle = ACCENT + 'aa';
-      ctx.fillRect(sx, sY + 10, 2, sH - 20);
-      ctx.font = '700 22px "Bricolage Grotesque", sans-serif';
-      ctx.fillStyle = ACCENT;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(s.val, sx + sW / 2, sY + sH / 2 - 9);
-      ctx.font = '400 8.5px "Bricolage Grotesque", sans-serif';
-      ctx.fillStyle = MUTED;
-      ctx.fillText(s.label, sx + sW / 2, sY + sH / 2 + 17);
-    });
+  // ── Süre / hamle: pirinç plakalar ──
+  const plate = (val, label, y) => {
+    const w = 168, h = 50, x = px + pw - w - 22;
+    ctx.fillStyle = '#8a5f1f'; _roundRect(ctx, x, y + 3, w, h, 7); ctx.fill();
+    const pg = ctx.createLinearGradient(0, y, 0, y + h);
+    pg.addColorStop(0, '#f7d996'); pg.addColorStop(.6, '#d9a44a'); pg.addColorStop(1, '#b9842f');
+    ctx.fillStyle = pg; _roundRect(ctx, x, y, w, h, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + 6, y + 1, w - 12, 1);
+    ctx.fillStyle = '#8a5f1f';
+    [[x + 9, y + h / 2], [x + w - 9, y + h / 2]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, 7); ctx.fill(); });
+    ctx.fillStyle = INK; ctx.textBaseline = 'middle';
+    ctx.font = `700 9px ${F}`; ctx.textAlign = 'left';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1.6px';
+    ctx.fillText(label, x + 20, y + h / 2 + 1);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.font = `800 26px ${F}`; ctx.textAlign = 'right';
+    ctx.fillText(val, x + w - 20, y + h / 2 + 1);
+  };
+  plate(formatTime(timerSec), 'SÜRE', py + 30);
+  plate(String(moves), 'HAMLE', py + 88);
 
-  // ── URL ──
-  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-  ctx.font = '400 9px "Bricolage Grotesque", sans-serif';
-  ctx.fillStyle = MUTED;
-  ctx.fillText('rafxmat.github.io/x/', W - 32, H - 22);
+  // ── Alt bilgi ──
+  ctx.font = `600 10px ${F}`; ctx.fillStyle = MUTED; ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';  ctx.fillText('Asalları rafa diz · çarpımı tuttur', 37, H - 26);
+  ctx.textAlign = 'right'; ctx.fillStyle = SOFT; ctx.fillText('rafxmat.github.io/x', W - 36, H - 26);
 
   return canvas;
 }
 
 async function shareResult() {
   const btn = document.getElementById('win-share-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Hazırlanıyor…'; }
 
   try {
     const canvas = await _generateShareCanvas();
@@ -736,7 +758,7 @@ async function shareResult() {
 
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '✓ Kaydedildi!';
+        btn.textContent = 'Kaydedildi';
         btn.classList.add('copied');
         setTimeout(() => { btn.innerHTML = rafxIcon('share') + ' Paylaş'; btn.classList.remove('copied'); }, 2200);
       }

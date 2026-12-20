@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#15110d">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
   .not-found {
     min-height: 100dvh;
@@ -25,7 +26,7 @@
     font-size: clamp(5rem, 20vw, 9rem);
     font-weight: 900;
     line-height: 1;
-    color: var(--accent, #d4f03c);
+    color: var(--accent, #ebb655);
     letter-spacing: -4px;
     opacity: 0.15;
     user-select: none;
@@ -33,22 +34,22 @@
   .not-found-logo {
     font-size: clamp(2rem, 8vw, 3.2rem);
     font-weight: 900;
-    color: var(--text, #ede7d9);
+    color: var(--text, #f4eadb);
     letter-spacing: 2px;
     margin-top: -1rem;
   }
-  .not-found-logo .x { color: var(--accent, #d4f03c); }
+  .not-found-logo .x { color: var(--accent, #ebb655); }
   .not-found-title {
     font-size: 1.1rem;
-    color: var(--muted, #8c8375);
+    color: var(--muted, #8f7f6a);
     margin-top: 0.2rem;
   }
   .not-found-btn {
     margin-top: 1rem;
     display: inline-block;
     padding: 0.75rem 2rem;
-    background: var(--accent, #d4f03c);
-    color: #0c0b09;
+    background: var(--accent, #ebb655);
+    color: var(--on-accent, #1c140c);
     font-weight: 700;
     font-size: 0.95rem;
     border-radius: 10px;
@@ -70,7 +71,7 @@
 
 <div class="not-found">
   <div class="not-found-code">404</div>
-  <div class="not-found-logo">RAF<span class="x">×</span></div>
+  <div class="not-found-logo" aria-label="RAF×">RAF<span class="x" aria-hidden="true"><span>×</span></span></div>
   <div class="hero-shelf" aria-hidden="true"><span class="num-chip" data-p="2">2</span><span class="op">×</span><span class="num-chip" data-p="2">2</span><span class="op">×</span><span class="num-chip">101</span><span class="hero-plate">404</span></div>
   <div class="not-found-title">Bu raf boş — aradığın sayfa bulunamadı.</div>
   <a href="index.html" class="not-found-btn">Ana Sayfaya Dön</a>
