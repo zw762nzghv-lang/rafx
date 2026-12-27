@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAF× — Ayarlar</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;display=swap" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600..800&amp;display=swap" crossorigin>
 <link rel="stylesheet" href="dist/style.min.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#15110d">
@@ -32,128 +32,53 @@
 </head>
 <body>
 
-<div class="settings-page">
+<div class="sayfa ayar">
 
-  <header class="settings-header">
-    <a href="index.html" class="back-link" aria-label="Ana menüye dön"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div class="game-logo">RAF<span class="x">×</span></div>
-    <span class="settings-page-title">Ayarlar</span>
-    <div class="header-spacer"></div>
+  <header class="sayfa-top">
+    <a href="index.html" class="harita-geri" title="Geri" aria-label="Ana menüye dön"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+    <h1>Ayarlar</h1>
+    <span class="surum">RAF× 1.0 · 2026</span>
   </header>
 
-  <div class="settings-body">
+  <main class="sayfa-dolap">
 
-    <!-- GÖRÜNÜM -->
-    <div class="settings-section">
-      <div class="settings-section-label">Görünüm</div>
-
-      <div class="settings-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <circle cx="10" cy="10" r="3.5"/>
-            <line x1="10" y1="2" x2="10" y2="3.5"/><line x1="10" y1="16.5" x2="10" y2="18"/>
-            <line x1="2" y1="10" x2="3.5" y2="10"/><line x1="16.5" y1="10" x2="18" y2="10"/>
-            <line x1="4.4" y1="4.4" x2="5.5" y2="5.5"/><line x1="14.5" y1="14.5" x2="15.6" y2="15.6"/>
-            <line x1="4.4" y1="15.6" x2="5.5" y2="14.5"/><line x1="14.5" y1="5.5" x2="15.6" y2="4.4"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Tema</div>
-          <div class="settings-row-desc">Karanlık veya aydınlık arayüz</div>
-        </div>
-        <label class="uiv-switch uiv-theme">
-          <input id="theme-toggle" type="checkbox" aria-label="Karanlık tema">
-          <span class="uiv-slider"></span>
-        </label>
+    <!-- Bloklar, anahtarın yaptığını yerinde gösterir -->
+    <section class="raf ayar-asal">
+      <div class="raf-bloklar" aria-hidden="true">
+        <span class="num-chip" data-p="2">2</span><span class="num-chip" data-p="3">3</span><span class="num-chip" data-p="5">5</span><span class="num-chip" data-p="7">7</span><span class="num-chip" data-p="11">11</span><span class="num-chip" data-p="13">13</span><span class="num-chip" data-p="17">17</span><span class="num-chip" data-p="19">19</span>
       </div>
-
-      <div class="settings-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-            <rect x="2.5" y="2.5" width="6" height="6" rx="1"/>
-            <path d="M14.5 2.5 18 8.5h-7Z"/>
-            <circle cx="5.5" cy="14.5" r="3"/>
-            <path d="M12.3 11.5h4.4l2.2 3-2.2 3h-4.4l-2.2-3Z"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Renkli asallar</div>
-          <div class="settings-row-desc">Her asal kendi rengi ve şekliyle görünür</div>
-          <div class="prime-legend" aria-hidden="true">
-            <span class="num-chip" data-p="2">2</span><span class="num-chip" data-p="3">3</span><span class="num-chip" data-p="5">5</span><span class="num-chip" data-p="7">7</span><span class="num-chip" data-p="11">11</span><span class="num-chip" data-p="13">13</span><span class="num-chip" data-p="17">17</span><span class="num-chip" data-p="19">19</span>
-          </div>
-        </div>
-        <label class="uiv-switch">
-          <input id="prime-toggle" type="checkbox" onchange="setPrimeColors(this.checked)" aria-label="Renkli asallar">
-          <span class="uiv-slider"></span>
-        </label>
+      <div class="satir">
+        <span>Renkli asallar</span>
+        <label class="uiv-switch"><input id="prime-toggle" type="checkbox" role="switch" onchange="setPrimeColors(this.checked)" aria-label="Renkli asallar"><span class="uiv-slider"></span></label>
       </div>
+    </section>
 
-    </div>
-
-    <!-- OYUN -->
-    <div class="settings-section">
-      <div class="settings-section-label">Oyun</div>
-
-      <div class="settings-row settings-row-music" id="sfx-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="3,7 8,7 12,3 12,17 8,13 3,13" fill="currentColor" stroke="none" opacity="0.25"/>
-            <polyline points="3,7 8,7 12,3 12,17 8,13 3,13" stroke="currentColor" fill="none"/>
-            <path d="M15 7.5a4 4 0 0 1 0 5"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Ses Efektleri</div>
-          <div class="settings-row-desc" id="sfx-desc">Sürükleme, doğru ve kazanma sesleri</div>
-        </div>
-        <button type="button" class="music-play-btn" id="sfx-toggle" aria-pressed="true" onclick="onSfxToggle()">
-          <svg class="ic-play" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor" stroke="none"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.6 6.6 0 0 1 0 9.6"/></svg>
-          <svg class="ic-stop" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor" stroke="none"/><path d="M13 8l4 4M17 8l-4 4"/></svg>
-          <span class="music-play-txt" id="sfx-toggle-txt">Kapat</span>
-        </button>
-        <div class="music-slider-wrap music-vol" id="sfx-vol">
-          <span class="music-vol-label" aria-hidden="true">Ses</span>
-          <input type="range" class="music-slider" id="sfx-slider" min="0" max="100" step="1" aria-label="Efekt sesi" oninput="onSfxSlider(this.value)" onchange="onSfxSliderEnd(this.value)">
-          <span class="music-slider-val" id="sfx-slider-val">80</span>
+    <div class="ayar-raflar">
+      <div class="satir ayar-tema">
+        <span id="tema-ad">Tema</span>
+        <div class="settings-pill-switch" role="group" aria-labelledby="tema-ad">
+          <button class="settings-pill-btn" id="pill-dark" onclick="onSetTheme(true)">Koyu</button>
+          <button class="settings-pill-btn" id="pill-light" onclick="onSetTheme(false)">Açık</button>
         </div>
       </div>
 
-      <div class="settings-row settings-row-music" id="music-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 15V5l9-2v10"/>
-            <circle cx="5.5" cy="15" r="2.5"/>
-            <circle cx="14.5" cy="13" r="2.5"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Arka Plan Müziği</div>
-          <div class="settings-row-desc" id="music-desc">Kapalı</div>
-        </div>
-        <button type="button" class="music-play-btn" id="music-play" aria-pressed="false" onclick="onMusicPlayToggle()">
-          <svg class="ic-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.3v11.4a.8.8 0 0 0 1.2.7l9-5.7a.8.8 0 0 0 0-1.4l-9-5.7a.8.8 0 0 0-1.2.7z" fill="currentColor"/></svg>
-          <svg class="ic-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor"/></svg>
-          <span class="music-play-txt" id="music-play-txt">Çal</span>
-        </button>
-        <div class="music-slider-wrap music-vol" id="music-vol">
-          <span class="music-vol-label" aria-hidden="true">Ses</span>
-          <input type="range" class="music-slider" id="music-slider" min="0" max="100" step="1" aria-label="Müzik sesi" oninput="onMusicSlider(this.value)" onchange="onMusicSliderEnd(this.value)">
-          <span class="music-slider-val" id="music-slider-val">70</span>
-        </div>
+      <div class="satir ayar-ses">
+        <span>Ses efektleri</span>
+        <label class="uiv-switch"><input id="sfx-toggle" type="checkbox" role="switch" onchange="onSfxToggle()" aria-label="Ses efektleri"><span class="uiv-slider"></span></label>
+        <div class="ses" id="sfx-vol">
+        <input type="range" class="music-slider" id="sfx-slider" min="0" max="100" step="1" aria-label="Efekt sesi" oninput="onSfxSlider(this.value)" onchange="onSfxSliderEnd(this.value)">
+        <span class="music-slider-val" id="sfx-slider-val">80</span>
+      </div>
       </div>
 
-      <div class="settings-row settings-row-track" id="track-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10h2l2-6 3 12 2-8 2 4h3"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Müzik Parçası</div>
-          <div class="settings-row-desc">Oyun sırasında arka planda çalan şarkı</div>
-        </div>
-        <div class="settings-pill-switch" id="track-pill">
+      <div class="satir ayar-muzik">
+        <span>Müzik</span>
+        <label class="uiv-switch"><input id="music-toggle" type="checkbox" role="switch" onchange="onMusicPlayToggle()" aria-label="Müzik"><span class="uiv-slider"></span></label>
+        <div class="ses" id="music-vol">
+        <input type="range" class="music-slider" id="music-slider" min="0" max="100" step="1" aria-label="Müzik sesi" oninput="onMusicSlider(this.value)" onchange="onMusicSliderEnd(this.value)">
+        <span class="music-slider-val" id="music-slider-val">70</span>
+      </div>
+        <div class="settings-pill-switch" id="track-pill" role="group" aria-label="Şarkı">
           <button class="settings-pill-btn" id="pill-track-dolunay"  onclick="onSetTrack('dolunay')">Dolunay</button>
           <button class="settings-pill-btn" id="pill-track-sevgin"   onclick="onSetTrack('sevgin')">Sevgin Bitmiş</button>
           <button class="settings-pill-btn" id="pill-track-tozpembe" onclick="onSetTrack('tozpembe')">Toz Pembe</button>
@@ -161,92 +86,38 @@
         </div>
       </div>
 
-      <div class="settings-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="6" y="2" width="8" height="16" rx="3"/>
-            <path d="M2 8c-1 1.5-1 4.5 0 6"/>
-            <path d="M18 8c1 1.5 1 4.5 0 6"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Titreşim</div>
-          <div class="settings-row-desc">Doğru hamle ve oyun sonu geri bildirimi</div>
-        </div>
-        <label class="uiv-switch">
-          <input id="haptic-toggle" type="checkbox" onchange="onHapticToggle(this.checked)" aria-label="Titreşim">
-          <span class="uiv-slider"></span>
-        </label>
+      <div class="satir ayar-titresim">
+        <span>Titreşim</span>
+        <label class="uiv-switch"><input id="haptic-toggle" type="checkbox" role="switch" onchange="setHaptic(this.checked)" aria-label="Titreşim"><span class="uiv-slider"></span></label>
       </div>
 
-      <div class="settings-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 14V5a2 2 0 0 1 4 0v5"/>
-            <path d="M11 7.5a2 2 0 0 1 4 0V10"/>
-            <path d="M15 9a2 2 0 0 1 2 2v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-3"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Kontrol Modu</div>
-          <div class="settings-row-desc">Sürükle veya tıkla → seç → rafa bırak</div>
-        </div>
-        <div class="settings-pill-switch" id="control-pill">
+      <div class="satir ayar-kontrol">
+        <span id="kontrol-ad">Blokları taşıma</span>
+        <div class="settings-pill-switch" role="group" aria-labelledby="kontrol-ad">
           <button class="settings-pill-btn" id="pill-drag" onclick="onSetControl('drag')">Sürükle</button>
           <button class="settings-pill-btn" id="pill-click" onclick="onSetControl('click')">Tıkla</button>
         </div>
       </div>
-    </div>
 
-    <!-- VERİ -->
+      <!-- Tarayıcı kurulumu destekliyorsa görünür -->
+      <div class="satir ayar-kur" id="pwa-section" hidden>
+        <span>Uygulamayı kur<small>İnternetsiz de oynanır</small></span>
+        <button class="btn btn-primary" id="pwa-install-btn" onclick="installPWA()">Kur</button>
+      </div>
 
-    <!-- PWA KURULUM (Android) -->
-    <div class="settings-section" id="pwa-section" style="display:none">
-      <div class="settings-section-label">Uygulama</div>
-      <div class="settings-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 3v10M6 9l4 4 4-4"/>
-            <path d="M3 15v1a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Uygulamayı Kur</div>
-          <div class="settings-row-desc">Ana ekrana ekle, internet olmadan da oyna</div>
-        </div>
-        <button class="settings-install-btn" id="pwa-install-btn" onclick="installPWA()">Kur</button>
+      <!-- iPhone / iPad: kurulum düğmesi olmadığı için adımlar -->
+      <div class="satir ayar-kur-ios" id="ios-pwa-section" hidden>
+        <span>Ana ekrana ekle<small>İnternetsiz de oynanır</small></span>
+        <ol>
+          <li>Safari'de <b>Paylaş</b> simgesine dokun</li>
+          <li>Listeden <b>Ana Ekrana Ekle</b>'yi seç</li>
+          <li>Sağ üstteki <b>Ekle</b>'ye dokun</li>
+        </ol>
       </div>
     </div>
 
-    <!-- PWA KURULUM (iOS / iPadOS) -->
-    <div class="settings-section" id="ios-pwa-section" style="display:none">
-      <div class="settings-section-label">Uygulama</div>
-      <div class="settings-row">
-        <div class="settings-row-icon">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 12V3M6 7l4-4 4 4"/>
-            <path d="M6 11H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2"/>
-          </svg>
-        </div>
-        <div class="settings-row-info">
-          <div class="settings-row-label">Ana Ekrana Ekle</div>
-          <div class="settings-row-desc">Safari'de aşağıdaki adımları izle</div>
-        </div>
-      </div>
-      <div class="ios-pwa-steps">
-        <div class="ios-pwa-step"><span class="ios-pwa-num">1</span>Safari'de alt araç çubuğunda <strong>Paylaş</strong> simgesine <strong>↑</strong> dokun</div>
-        <div class="ios-pwa-step"><span class="ios-pwa-num">2</span>Listeden <strong>"Ana Ekrana Ekle"</strong> seçeneğini seç</div>
-        <div class="ios-pwa-step"><span class="ios-pwa-num">3</span><strong>"Ekle"</strong> butonuna dokun — uygulama hazır</div>
-      </div>
-    </div>
-
-    <!-- HAKKINDA -->
-    <div class="settings-about">
-      <div class="settings-about-logo">RAF<span class="x">×</span></div>
-      <div class="settings-about-line">Çarpım Bulmacası &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp; 2026</div>
-    </div>
-
-  </div>
+    <p class="surum">RAF× 1.0 · 2026</p>
+  </main>
 </div>
 
 <script src="dist/settings.bundle.min.js"></script>
@@ -260,19 +131,19 @@ const _isInStandaloneMode = window.matchMedia('(display-mode: standalone)').matc
                             window.navigator.standalone === true;
 
 if (_isIos && !_isInStandaloneMode) {
-  document.getElementById('ios-pwa-section').style.display = '';
+  document.getElementById('ios-pwa-section').hidden = false;
 }
 
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   _deferredInstall = e;
-  document.getElementById('pwa-section').style.display = '';
+  document.getElementById('pwa-section').hidden = false;
 });
 
 window.addEventListener('appinstalled', () => {
   _deferredInstall = null;
-  document.getElementById('pwa-section').style.display = 'none';
-  document.getElementById('ios-pwa-section').style.display = 'none';
+  document.getElementById('pwa-section').hidden = true;
+  document.getElementById('ios-pwa-section').hidden = true;
 });
 
 function setSliderFill(slider) {
@@ -323,20 +194,9 @@ function onSfxToggle() {
 }
 
 function updateSfxUI() {
-  const on   = getSfxVolume() > 0;
-  const row  = document.getElementById('sfx-row');
-  const btn  = document.getElementById('sfx-toggle');
-  const txt  = document.getElementById('sfx-toggle-txt');
-  const desc = document.getElementById('sfx-desc');
-  const vol  = document.getElementById('sfx-vol');
-  if (row) row.classList.toggle('is-off', !on);
-  if (vol) vol.hidden = !on;
-  if (btn) {
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.setAttribute('aria-label', on ? 'Ses efektlerini kapat' : 'Ses efektlerini aç');
-  }
-  if (txt)  txt.textContent = on ? 'Kapat' : 'Aç';
-  if (desc) desc.textContent = on ? 'Açık · sürükleme, doğru ve kazanma sesleri' : 'Kapalı · oyunda efekt sesi çalmaz';
+  const on = getSfxVolume() > 0;
+  document.getElementById('sfx-toggle').checked = on;
+  document.getElementById('sfx-vol').hidden = !on;
   updateSfxSlider();
 }
 
@@ -345,7 +205,7 @@ function installPWA() {
   _deferredInstall.prompt();
   _deferredInstall.userChoice.then(() => {
     _deferredInstall = null;
-    document.getElementById('pwa-section').style.display = 'none';
+    document.getElementById('pwa-section').hidden = true;
   });
 }
 
@@ -377,7 +237,7 @@ function onMusicSliderEnd(v) {
   }
 }
 
-/* Çal / Durdur: açıkken ses kaydırıcısı ve şarkı seçimi görünür */
+/* Müzik anahtarı: açıkken ses kaydırıcısı ve şarkı seçimi görünür */
 function onMusicPlayToggle() {
   if (getMusicVolume() > 0) {
     localStorage.setItem(MUSIC_LAST_KEY, String(getMusicVolume()));
@@ -392,43 +252,37 @@ function onMusicPlayToggle() {
 }
 
 function updateMusicUI() {
-  const on    = getMusicVolume() > 0;
-  const row   = document.getElementById('music-row');
-  const btn   = document.getElementById('music-play');
-  const txt   = document.getElementById('music-play-txt');
-  const desc  = document.getElementById('music-desc');
-  const track = document.getElementById('track-row');
-  const vol   = document.getElementById('music-vol');
-  if (row)   row.classList.toggle('is-off', !on);
-  if (vol)   vol.hidden = !on;
-  if (track) track.hidden = !on;
-  if (btn) {
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.setAttribute('aria-label', on ? 'Müziği durdur' : 'Müziği çal');
-  }
-  if (txt)  txt.textContent = on ? 'Durdur' : 'Çal';
-  if (desc) {
-    const t = MUSIC_TRACK_LIST.find(x => x.id === getMusicTrack());
-    desc.textContent = on ? 'Açık · ' + (t ? t.name : '') : 'Kapalı · oyunda müzik çalmaz';
-  }
+  const on = getMusicVolume() > 0;
+  document.getElementById('music-toggle').checked = on;
+  document.getElementById('music-vol').hidden = !on;
+  document.getElementById('track-pill').hidden = !on;
   updateMusicSlider();
 }
 
-function updateHapticToggle() {
-  const toggle = document.getElementById('haptic-toggle');
-  if (toggle) toggle.checked = getHaptic();
+/* Yan yana düğmelerden seçili olanı işaretle */
+function markPill(id, on) {
+  const btn = document.getElementById(id);
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', on);
 }
 
-function onHapticToggle(on) {
-  setHaptic(on);
+function updateThemePill() {
+  const dark = localStorage.getItem(THEME_KEY) !== 'light';
+  markPill('pill-dark', dark);
+  markPill('pill-light', !dark);
+}
+
+function onSetTheme(dark) {
+  if (dark === (localStorage.getItem(THEME_KEY) !== 'light')) return;
+  localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+  updateThemePill();
+  applyTheme(dark, true);
 }
 
 function updateControlBtn() {
   const isDrag = getControlMode() !== 'click';
-  const dragBtn  = document.getElementById('pill-drag');
-  const clickBtn = document.getElementById('pill-click');
-  if (dragBtn)  dragBtn.classList.toggle('active', isDrag);
-  if (clickBtn) clickBtn.classList.toggle('active', !isDrag);
+  markPill('pill-drag', isDrag);
+  markPill('pill-click', !isDrag);
 }
 
 function onSetControl(mode) {
@@ -438,10 +292,7 @@ function onSetControl(mode) {
 
 function updateTrackPill() {
   const current = getMusicTrack();
-  MUSIC_TRACKS.forEach(t => {
-    const btn = document.getElementById('pill-track-' + t);
-    if (btn) btn.classList.toggle('active', t === current);
-  });
+  MUSIC_TRACKS.forEach(t => markPill('pill-track-' + t, t === current));
 }
 
 function onSetTrack(track) {
@@ -458,14 +309,15 @@ function onSetTrack(track) {
 window.addEventListener('DOMContentLoaded', () => {
   updateSfxUI();
   updateMusicUI();
-  // Müzik açıksa ilk dokunuşta çalmaya başlasın (Çal/Durdur düğmesi kendi işini yapar)
-  startMusicOnFirstGesture('#music-play, #sfx-toggle');
+  // Müzik açıksa ilk dokunuşta çalmaya başlasın (müzik ve ses anahtarları kendi işini yapar)
+  startMusicOnFirstGesture('.ayar-muzik .uiv-switch, .ayar-ses .uiv-switch');
   updateControlBtn();
   updateTrackPill();
-  updateHapticToggle();
-  const primeToggle = document.getElementById('prime-toggle');
-  if (primeToggle) primeToggle.checked = getPrimeColors();
+  document.getElementById('haptic-toggle').checked = getHaptic();
+  document.getElementById('prime-toggle').checked = getPrimeColors();
 });
+// Geri tuşuyla dönüldüğünde de geçerli tema işaretli olsun
+window.addEventListener('pageshow', updateThemePill);
 </script>
 
 </body>

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <script>(function(){var t=localStorage.getItem('rafx_theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';document.documentElement.dataset.primes=localStorage.getItem('rafx_prime_colors')==='off'?'off':'on';})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAF× — İstatistikler</title>
+<title>RAF× — İstatistik</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;display=swap" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600..800&amp;display=swap" crossorigin>
 <link rel="stylesheet" href="dist/style.min.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#15110d">
@@ -34,103 +34,68 @@
 </head>
 <body>
 
-<div class="settings-page">
+<div class="sayfa istatistik">
 
-  <header class="settings-header">
-    <a href="profile.html" class="back-link" aria-label="Geri"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div class="game-logo">RAF<span class="x">×</span></div>
-    <span class="settings-page-title">İstatistikler</span>
-    <div class="header-spacer"></div>
+  <header class="sayfa-top">
+    <a href="profile.html" class="harita-geri" title="Geri" aria-label="Profile dön"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+    <h1>İstatistik</h1>
   </header>
 
-  <div class="profile-body">
-
-    <!-- ── Genel ── -->
-    <div class="pp-section">
-      <div class="pp-section-label">Genel</div>
-      <div class="pp-stat-block" id="pp-stat-block"></div>
-    </div>
-
-    <!-- ── Rekorlar ── -->
-    <div class="pp-section">
-      <div class="pp-section-label">Rekorlar</div>
-      <div class="pp-records-combined" id="pp-records-combined"></div>
-    </div>
-
-    <!-- ── Detaylar ── -->
-    <div class="pp-section">
-      <div class="pp-section-label">Seriler & Günlük</div>
-      <div class="pp-detail-strip" id="pp-detail-strip"></div>
-    </div>
-
-  </div>
+  <main class="sayfa-dolap">
+    <dl class="sayilar" id="ist-genel"></dl>
+    <span class="direk" aria-hidden="true"></span>
+    <div class="oranlar" id="ist-oranlar"></div>
+    <dl class="sayilar" id="ist-diger"></dl>
+  </main>
 </div>
 
 <script src="dist/core.bundle.min.js"></script>
 <script>
+/* "52 dk", "1,9 sa", "24 sa" */
+function kisaSure(sn) {
+  if (sn < 3600) return Math.round(sn / 60) + ' dk';
+  const sa = sn / 3600;
+  return (sa < 10 ? sa.toFixed(1).replace('.', ',') : Math.round(sa)) + ' sa';
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   const s    = getStats();
   const wins = s.totalWins;
-  const pct  = getWinRate(s);
-  const avg  = wins > 0 ? formatTime(Math.round(s.totalTime / wins)) : '—';
-  const avgM = wins > 0 ? Math.round(s.totalMoves / wins) : '—';
+  const say  = n => n.toLocaleString('tr-TR');
+  const levha = (id, liste) => {
+    document.getElementById(id).innerHTML = liste.map(([v, ad]) => `<div><dt>${ad}</dt><dd>${v}</dd></div>`).join('');
+  };
 
-  /* Genel stat bloğu */
-  const statDefs = [
-    { val: s.totalGames, label: 'Toplam Oyun' },
-    { val: wins,         label: 'Kazanıldı'   },
-    { val: pct + '%',    label: 'Kazanma Oranı', hi: pct >= 75 && s.totalGames >= 5 },
-    { val: avg,          label: 'Ort. Süre'   },
-    { val: avgM,         label: 'Ort. Hamle'  },
-    { val: s.timed.wins || 0, label: 'Süre Sınırı Kazan' },
-  ];
-  document.getElementById('pp-stat-block').innerHTML = statDefs.map(d =>
-    `<div class="pp-stat-block-item">
-      <span class="pp-stat-block-val${d.hi ? ' pp-stat-hi' : ''}">${d.val}</span>
-      <span class="pp-stat-block-label">${d.label}</span>
-    </div>`
-  ).join('');
+  levha('ist-genel', [
+    [say(s.totalGames), 'oyun'],
+    [say(wins), 'zafer'],
+    [s.totalGames - s.endless.played > 0 ? '%' + getWinRate(s) : '—', 'kazanma'],
+    [wins ? formatTime(Math.round(s.totalTime / wins)) : '—', 'ortalama süre'],
+    [wins ? Math.round(s.totalMoves / wins) : '—', 'ortalama hamle'],
+    [kisaSure(s.allTime), 'toplam süre'],
+  ]);
+  levha('ist-diger', [
+    [getCurrentStreak(s) + ' gün', 'şu anki seri'],
+    [s.bestStreak + ' gün', 'en uzun seri'],
+    [say(s.dailyWins), 'günlük bulmaca'],
+    [say(s.timed.wins), 'süreli zafer'],
+    [(getEndlessRecord(null, s) || s.endless.best) + ' raf', 'sonsuz rekoru'],
+    [getTotalStars(), 'macera yıldızı'],
+  ]);
 
-  /* Rekorlar (birleşik) */
-  const diffMeta = [
-    { key: 'easy',   label: 'Kolay' },
-    { key: 'medium', label: 'Orta'  },
-    { key: 'hard',   label: 'Zor'   },
-  ];
-  const maxW = Math.max(s.byDiff.easy.wins, s.byDiff.medium.wins, s.byDiff.hard.wins, 1);
-
-  document.getElementById('pp-records-combined').innerHTML = diffMeta.map(d => {
-    const r      = getRecord(d.key);
-    const barPct = Math.round((s.byDiff[d.key].wins / maxW) * 100);
-    const dWins  = s.byDiff[d.key].wins;
-    const games  = s.byDiff[d.key].games;
-    const rate   = games > 0 ? Math.round(dWins / games * 100) + '%' : '—';
+  /* Zorluklar: on blok kazanma oranını gösterir */
+  document.getElementById('ist-oranlar').innerHTML = [['easy', 'Kolay'], ['medium', 'Orta'], ['hard', 'Zor']].map(([k, ad]) => {
+    const { wins: w, games: g } = s.byDiff[k];
+    const r = getRecord(k);
     return `
-      <div class="pp-cr-row" data-diff="${d.key}">
-        <span class="pp-cr-diff ${d.key}">${d.label}</span>
-        <div class="pp-cr-bar-wrap">
-          <div class="pp-cr-bar"><div class="pp-cr-bar-fill" style="width:${barPct}%"></div></div>
-          <span class="pp-cr-bar-label">${dWins} kazanıldı · ${rate}</span>
+      <section class="oran tonlu ${k}">
+        <div class="oran-duvar">
+          <span class="onluk" aria-hidden="true">${onBlok(g ? w / g : 0)}</span>
+          <p><b>${g ? '%' + Math.round(w / g * 100) : '—'}</b><small>${w} / ${g}</small></p>
         </div>
-        <div class="pp-cr-record">
-          <span class="pp-cr-time">${r && r.bestTime ? formatTime(r.bestTime) : '—'}</span>
-          <span class="pp-cr-moves">${r && r.bestMoves != null ? r.bestMoves + ' hamle' : 'yok'}</span>
-        </div>
-      </div>`;
+        <div class="raf-tahta"><h2 class="raf-ad">${ad}</h2><span class="raf-kayit">${r && r.bestTime ? `${formatTime(r.bestTime)} · ${r.bestMoves} hamle` : 'Rekor yok'}</span></div>
+      </section>`;
   }).join('');
-
-  /* Detaylar */
-  const details = [
-    { val: getCurrentStreak(s) > 0 ? getCurrentStreak(s) + ' gün' : '—', label: 'Günlük Seri'  },
-    { val: s.bestStreak,  label: 'En Uzun Seri' },
-    { val: s.dailyWins,   label: 'Günlük Kazan' },
-  ];
-  document.getElementById('pp-detail-strip').innerHTML = details.map(d =>
-    `<div class="pp-detail-item">
-      <span class="pp-detail-val">${d.val}</span>
-      <span class="pp-detail-label">${d.label}</span>
-    </div>`
-  ).join('');
 });
 </script>
 

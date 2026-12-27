@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAF× — Oyna</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;display=swap" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Aleo:wght@600..800&amp;display=swap" crossorigin>
 <link rel="stylesheet" href="dist/style.min.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#15110d">
@@ -38,7 +38,8 @@
 
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Header -->
+  <!-- Korniş: üst çubuk + ilerleme -->
+  <div class="cornice">
   <header class="game-header">
 
     <!-- Sol: Duraklat -->
@@ -91,14 +92,16 @@
     </div>
   </div>
 
-  <!-- Oyun Alanı -->
+  </div>
+
+  <!-- Oyun Alanı: dolap -->
   <div id="game-area"></div>
 
 </div>
 
 <!-- Win Screen -->
 <div id="win-screen">
-  <div class="win-card" role="dialog" aria-labelledby="win-title">
+  <div class="tabela win-card" role="dialog" aria-labelledby="win-title">
     <div class="win-kicker">12 / 12 raf mühürlendi</div>
     <div class="win-title" id="win-title">Atölye tamam!</div>
     <div class="win-stars" id="win-stars"></div>
@@ -122,10 +125,9 @@
 
 <!-- Duraklama Menüsü -->
 <div id="pause-menu">
-  <div class="pause-card">
+  <div class="tabela pause-card">
     <div class="pause-card-title">Mola</div>
     <div class="pause-card-info" id="pause-card-info"></div>
-    <div class="pause-card-divider"></div>
     <div class="pause-card-actions">
       <button class="pause-action resume" onclick="closePauseMenu()">
         <span class="pause-action-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19 12Z"/></svg></span> Devam Et
@@ -145,10 +147,10 @@
 
 <!-- Oyun İçi Ayarlar -->
 <div id="ingame-settings" onclick="if(event.target===this)closeInGameSettings()">
-  <div class="igs-card">
+  <div class="tabela igs-card">
     <div class="igs-header">
       <div class="igs-title">Ayarlar</div>
-      <button class="igs-close" onclick="closeInGameSettings()">✕</button>
+      <button class="igs-close" aria-label="Kapat" onclick="closeInGameSettings()">✕</button>
     </div>
 
     <div class="igs-rows">
@@ -225,8 +227,7 @@
 
 <!-- Pes Onay Dialogu -->
 <div id="pes-confirm" onclick="if(event.target===this)closePesConfirm()">
-  <div class="pes-confirm-card">
-    <div class="pes-confirm-icon"><span class="card-badge danger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2.5 4L16 12H5"/></svg></span></div>
+  <div class="tabela pes-confirm-card">
     <div class="pes-confirm-title">Pes mi ediyorsun?</div>
     <div class="pes-confirm-sub">Sayılar otomatik yerleştirilecek, bu işlem geri alınamaz.</div>
     <div class="pes-confirm-actions">
@@ -238,8 +239,7 @@
 
 <!-- Pes Ekranı -->
 <div id="pes-screen">
-  <div class="pes-card">
-    <div class="pes-card-icon"><span class="card-badge danger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2.5 4L16 12H5"/></svg></span></div>
+  <div class="tabela pes-card">
     <div class="pes-card-title">Pes Edildi</div>
     <div class="pes-card-sub">Doğru çözüm yerleştirildi</div>
     <div class="pes-stats">
@@ -298,8 +298,7 @@
 
 <!-- Günlük Bulmaca Zaten Oynanmış -->
 <div id="daily-done-screen">
-  <div class="daily-done-card">
-    <div class="daily-done-icon"><span class="card-badge brass"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9.5 14.5h5"/></svg></span></div>
+  <div class="tabela daily-done-card">
     <div class="daily-done-title">Bugün oynadın</div>
     <div class="daily-done-sub" id="daily-done-sub"></div>
     <div class="daily-done-stars" id="daily-done-stars"></div>
@@ -313,8 +312,7 @@
 
 <!-- Süre Doldu Ekranı -->
 <div id="fail-screen">
-  <div class="fail-card">
-    <div class="fail-icon"><span class="card-badge danger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18.5 7 20 5.5"/></svg></span></div>
+  <div class="tabela fail-card">
     <div class="fail-title">Süre Doldu!</div>
     <div class="fail-sub">Bir dahaki sefere!</div>
     <div class="fail-stats">
@@ -340,8 +338,7 @@
 
 <!-- Sonsuz Mod Skor Ekranı -->
 <div id="endless-screen">
-  <div class="fail-card" role="dialog" aria-labelledby="endless-title">
-    <div class="fail-icon" id="endless-badge"></div>
+  <div class="tabela fail-card" role="dialog" aria-labelledby="endless-title">
     <div class="fail-title" id="endless-title">Süre Doldu!</div>
     <div class="endless-result">
       <div class="endless-score" id="endless-score">0</div>

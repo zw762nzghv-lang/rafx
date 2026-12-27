@@ -1,4 +1,4 @@
-const CACHE = 'rafx-v41';
+const CACHE = 'rafx-v50';
 // Şarkılar ayrı önbellekte: site sürümü değişince yeniden indirilmesin.
 // Şarkı dosyaları değişirse bu adı artır.
 const MUSIC_CACHE = 'rafx-music-v1';
@@ -15,6 +15,8 @@ const ASSETS = [
   './dist/game.bundle.min.js',
   './dist/core.bundle.min.js',
   './dist/settings.bundle.min.js',
+  './ahsap/yatay.webp',
+  './ahsap/dikey.webp',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/apple-touch-icon.png',

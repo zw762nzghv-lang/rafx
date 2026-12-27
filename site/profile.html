@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAF× — Profil</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;display=swap" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600..800&amp;display=swap" crossorigin>
 <link rel="stylesheet" href="dist/style.min.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#15110d">
@@ -34,201 +34,144 @@
 </head>
 <body>
 
-<div class="settings-page">
+<!-- Ortak çizim: çekmece kulpu -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="kulp" viewBox="0 0 70 31" overflow="visible">
+    <path d="M4 5h62v3c0 13-13 21-31 21S4 21 4 8Z" fill="#1e0c00" fill-opacity=".5" transform="translate(1 4)"/>
+    <path d="M4 5h62v3c0 13-13 21-31 21S4 21 4 8Z" fill="#b9842f"/><path d="M7 5h56v2c0 10-12 16-28 16S7 17 7 7Z" fill="#e9c877"/>
+    <rect width="70" height="8" rx="2" fill="#d9a94f"/><rect width="70" height="2" rx="1" fill="#fbeabb"/>
+    <circle cx="6" cy="4" r="1.5" fill="#6b4713"/><circle cx="64" cy="4" r="1.5" fill="#6b4713"/>
+  </symbol>
+</svg>
 
-  <header class="settings-header">
-    <a href="index.html" class="back-link" aria-label="Geri"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div class="game-logo">RAF<span class="x">×</span></div>
-    <span class="settings-page-title">Profil</span>
-    <div class="header-spacer"></div>
+<div class="sayfa profil">
+
+  <header class="sayfa-top">
+    <a href="index.html" class="harita-geri" title="Geri" aria-label="Ana menüye dön"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+    <h1>Profil</h1>
+    <button class="duzenle-ac" id="prf-edit-open" onclick="openProfileEdit()" aria-label="Profili düzenle">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span class="genis">Düzenle</span>
+    </button>
   </header>
 
-  <div class="profile-body">
+  <main class="sayfa-dolap">
 
-    <!-- ── Usta kartı ── -->
-    <section class="prf-plate">
-      <div class="prf-plate-band" aria-hidden="true">
-        <span class="num-chip" data-p="2">2</span><span class="num-chip" data-p="3">3</span><span class="num-chip" data-p="5">5</span><span class="num-chip" data-p="7">7</span><span class="num-chip" data-p="11">11</span><span class="num-chip" data-p="13">13</span><span class="num-chip" data-p="17">17</span><span class="num-chip" data-p="19">19</span>
-      </div>
-      <button class="prf-edit-trigger" onclick="openProfileEdit()" aria-label="Profili düzenle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-        <span>Düzenle</span>
-      </button>
-      <div class="prf-plate-body">
-        <div class="prf-avatar prf-avatar-display" id="prf-avatar-display">◈</div>
-        <div class="prf-hero-info">
-          <div class="prf-rank" id="prf-rank"></div>
-          <h2 class="prf-hero-name" id="prf-hero-name">Oyuncu</h2>
-          <div class="prf-hero-sub" id="prf-hero-sub">—</div>
+    <!-- ── Oyuncu: duvarda resim ve isim kartı, rafta unvan blokları ── -->
+    <section class="kimlik" aria-label="Oyuncu">
+      <div class="kimlik-duvar">
+        <div class="portre">
+          <svg viewBox="0 0 116 48" aria-hidden="true"><path d="M23 46 58 5l35 41" fill="none" stroke="#a88a5c" stroke-width="3"/><circle cx="58" cy="5" r="4" fill="#d9a94f"/></svg>
+          <div class="portre-resim" id="prf-avatar-display">★</div>
         </div>
-        <div class="prf-hero-streak" id="prf-hero-streak"></div>
+        <div class="kart">
+          <h2 id="prf-hero-name">Oyuncu</h2>
+          <p id="prf-hero-sub"></p>
+          <p class="kart-seri" id="prf-hero-streak" hidden><b class="seri-muhur"></b>gün üst üste</p>
+        </div>
       </div>
-      <div class="prf-rankbar" id="prf-rankbar"></div>
+      <div class="onluk" id="prf-rankbar" aria-hidden="true"></div>
+      <div class="raf-tahta"><h2 class="raf-ad" id="prf-rank"></h2><span class="raf-kayit" id="prf-rank-next"></span></div>
     </section>
 
-    <!-- ── Sayı blokları ── -->
-    <section class="prf-blocks" id="prf-hero-stats" aria-label="Özet"></section>
+    <span class="direk" aria-hidden="true"></span>
 
-    <!-- ── Profil Düzenle Modal ── -->
-    <div id="prf-edit-modal" onclick="if(event.target===this)closeProfileEdit()">
-      <div class="prf-edit-card" role="dialog" aria-labelledby="prf-edit-title-el">
-        <div class="prf-edit-header">
-          <div class="prf-edit-title" id="prf-edit-title-el">Profili Düzenle</div>
-          <button class="prf-edit-close" onclick="closeProfileEdit()" aria-label="Kapat">✕</button>
-        </div>
+    <a class="raf son-basarim" href="achievements.html">
+      <span class="raf-bloklar" id="prf-ach-chips" aria-hidden="true"></span>
+      <span class="raf-tahta"><span class="raf-ad">Başarımlar<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span><span class="raf-kayit" id="prf-ach-meta"></span></span>
+    </a>
 
-        <div class="prf-edit-section">
-          <div class="prf-edit-label">İsim</div>
-          <div class="prf-edit-input-wrap">
-            <input type="text" id="prf-edit-name" class="prf-edit-input" maxlength="16" placeholder="Adın" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="prf-edit-hint"><span id="prf-name-counter">0</span> / 16</div>
-        </div>
+    <a class="raf rekorlar" href="stats.html">
+      <span class="raf-bloklar" id="prf-records"></span>
+      <span class="raf-tahta"><span class="raf-ad">İstatistik<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span><span class="raf-kayit" id="prf-totals"></span></span>
+    </a>
 
-        <div class="prf-edit-section">
-          <div class="prf-edit-label">Avatar</div>
-          <div class="prf-avatar-upload">
-            <div class="prf-avatar-preview" id="prf-avatar-preview">★</div>
-            <div class="prf-avatar-upload-side">
-              <button type="button" class="prf-upload-btn" onclick="document.getElementById('prf-avatar-file').click()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Resim Seç
-              </button>
-              <button type="button" class="prf-remove-btn" id="prf-remove-btn" onclick="removeProfileAvatar()" style="display:none">
-                Kaldır
-              </button>
-              <div class="prf-upload-hint">JPG, PNG · max 5 MB</div>
-            </div>
-            <input type="file" id="prf-avatar-file" accept="image/*" onchange="onAvatarFileSelected(event)" hidden>
-          </div>
-          <div class="prf-avatar-error" id="prf-avatar-error" style="display:none"></div>
-        </div>
+    <nav class="cekmeceler" id="prf-modes" aria-label="Modlar"></nav>
 
-        <div class="prf-edit-actions">
-          <button class="btn btn-ghost" onclick="closeProfileEdit()">İptal</button>
-          <button class="btn btn-primary" onclick="saveProfileEdit()">Kaydet</button>
-        </div>
+  </main>
+</div>
+
+<!-- ── Profili düzenle ── -->
+<div class="pencere" id="prf-edit-modal" onclick="if(event.target===this)closeProfileEdit()">
+  <div class="tabela duzenle" role="dialog" aria-modal="true" aria-labelledby="prf-edit-title">
+    <button class="igs-close" onclick="closeProfileEdit()" aria-label="Kapat">✕</button>
+    <h2 class="igs-title" id="prf-edit-title">Profili düzenle</h2>
+    <div class="duzenle-resim">
+      <div class="portre"><div class="portre-resim" id="prf-avatar-preview">★</div></div>
+      <div>
+        <button type="button" class="btn" onclick="document.getElementById('prf-avatar-file').click()">Resim seç</button>
+        <button type="button" class="btn" id="prf-remove-btn" onclick="removeProfileAvatar()">Kaldır</button>
       </div>
+      <input type="file" id="prf-avatar-file" accept="image/*" onchange="onAvatarFileSelected(event)" hidden>
     </div>
-
-    <!-- ── Rekorlar ── -->
-    <section class="prf-card prf-card-records">
-      <div class="prf-card-head">
-        <h2 class="prf-card-title">Rekorlar</h2>
-        <a href="stats.html" class="prf-card-link">Detay →</a>
-      </div>
-      <div class="prf-shelves" id="prf-diff-rows"></div>
-    </section>
-
-    <!-- ── Modlar ── -->
-    <section class="prf-card prf-card-modes">
-      <div class="prf-card-head">
-        <h2 class="prf-card-title">Modlar</h2>
-      </div>
-      <div class="prf-modes" id="prf-modes"></div>
-    </section>
-
-    <!-- ── Başarımlar ── -->
-    <section class="prf-card prf-card-ach">
-      <div class="prf-card-head">
-        <h2 class="prf-card-title">Başarımlar</h2>
-        <a href="achievements.html" class="prf-card-link">Tümü →</a>
-      </div>
-      <div class="prf-ach">
-        <div class="prf-ach-bar"><div class="prf-ach-fill" id="prf-ach-fill"></div></div>
-        <div class="prf-ach-meta" id="prf-ach-meta">—</div>
-      </div>
-      <div class="prf-ach-label" id="prf-ach-label"></div>
-      <div class="prf-coins" id="prf-ach-chips"></div>
-    </section>
-
+    <p>JPG veya PNG, en çok 5 MB</p>
+    <p class="hata" id="prf-avatar-error" role="alert" hidden></p>
+    <label>İsim <span><span id="prf-name-counter">0</span> / 16</span>
+      <input type="text" id="prf-edit-name" maxlength="16" placeholder="Adın" autocomplete="off" spellcheck="false" oninput="updateNameCounter()">
+    </label>
+    <div class="duzenle-is">
+      <button class="btn" onclick="closeProfileEdit()">Vazgeç</button>
+      <button class="btn btn-primary" onclick="saveProfileEdit()">Kaydet</button>
+    </div>
   </div>
 </div>
 
 <script src="dist/core.bundle.min.js"></script>
 <script>
-/* ── Yardımcılar ── */
-function formatLongTime(sec) {
-  if (!sec) return '—';
-  if (sec < 60)   return sec + ' sn';
-  if (sec < 3600) return Math.floor(sec / 60) + ' dk';
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  return m === 0 ? h + ' sa' : h + ' sa ' + m + ' dk';
-}
-
-function shortTime(sec) {
-  if (!sec) return '—';
-  if (sec < 3600) return Math.max(1, Math.round(sec / 60)) + '<small> dk</small>';
-  const h = sec / 3600;
-  return (h < 10 ? h.toFixed(1).replace('.', ',') : Math.round(h)) + '<small> sa</small>';
-}
+const $ = id => document.getElementById(id);
 
 function humanDate(iso) {
-  if (!iso) return '—';
-  if (iso >= localDateKey()) return 'Bugün';
-  if (iso === localDateKeyOffset(-1)) return 'Dün';
+  if (iso >= localDateKey()) return 'bugün';
+  if (iso === localDateKeyOffset(-1)) return 'dün';
   const [y, m, dd] = iso.split('-').map(Number);
   const d = new Date(y, m - 1, dd);   // yerel gün (new Date('YYYY-AA-GG') UTC olarak okunur)
   return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 }
 
-/* ── Profil hero'yu güncel verilerle yenile ── */
+/* ── Resim ve isim ── */
 function applyAvatarTo(el, av) {
-  if (!el) return;
-  if (isAvatarImage(av)) {
-    el.innerHTML = `<img src="${av}" alt="">`;
-    el.classList.add('has-image');
-  } else {
-    el.textContent = av;
-    el.classList.remove('has-image');
-  }
+  if (isAvatarImage(av)) el.innerHTML = `<img src="${av}" alt="">`;
+  else el.textContent = av;
 }
 
 function refreshProfileHero() {
   const p = getProfile();
-  applyAvatarTo(document.getElementById('prf-avatar-display'), p.avatar);
-  const nmEl = document.getElementById('prf-hero-name');
-  if (nmEl) nmEl.textContent = p.name || 'Oyuncu';
+  applyAvatarTo($('prf-avatar-display'), p.avatar);
+  $('prf-hero-name').textContent = p.name || 'Oyuncu';
+  $('prf-hero-name').classList.toggle('uzun', p.name.length > 9);
 }
 
-/* ── Modal: aç / kapat ── */
+/* ── Düzenleme penceresi ── */
 let _prfSelectedAvatar = '★';
 
 function openProfileEdit() {
   const p = getProfile();
   _prfSelectedAvatar = p.avatar;
-
-  const inp = document.getElementById('prf-edit-name');
-  inp.value = p.name;
-  document.getElementById('prf-name-counter').textContent = p.name.length;
-
+  $('prf-edit-name').value = p.name;
+  updateNameCounter();
   renderAvatarPreview();
-  hideAvatarError();
-  document.getElementById('prf-edit-modal').classList.add('show');
-  setTimeout(() => inp.focus(), 220);
+  showAvatarError('');
+  $('prf-edit-modal').classList.add('show');
+  setTimeout(() => $('prf-edit-name').focus(), 220);
 }
 
 function closeProfileEdit() {
-  document.getElementById('prf-edit-modal').classList.remove('show');
+  $('prf-edit-modal').classList.remove('show');
+  $('prf-edit-open').focus({ focusVisible: false });
+}
+
+function updateNameCounter() {
+  $('prf-name-counter').textContent = $('prf-edit-name').value.length;
 }
 
 function renderAvatarPreview() {
-  const el = document.getElementById('prf-avatar-preview');
-  applyAvatarTo(el, _prfSelectedAvatar);
-  const rm = document.getElementById('prf-remove-btn');
-  if (rm) rm.style.display = isAvatarImage(_prfSelectedAvatar) ? '' : 'none';
+  applyAvatarTo($('prf-avatar-preview'), _prfSelectedAvatar);
+  $('prf-remove-btn').hidden = !isAvatarImage(_prfSelectedAvatar);
 }
 
 function showAvatarError(msg) {
-  const e = document.getElementById('prf-avatar-error');
-  if (!e) return;
-  e.textContent = msg;
-  e.style.display = '';
-}
-function hideAvatarError() {
-  const e = document.getElementById('prf-avatar-error');
-  if (e) e.style.display = 'none';
+  $('prf-avatar-error').textContent = msg;
+  $('prf-avatar-error').hidden = !msg;
 }
 
 /* Resmi 128×128 kareye kırpıp JPEG'e sıkıştır.
@@ -294,7 +237,7 @@ async function onAvatarFileSelected(event) {
   event.target.value = ''; // aynı dosya tekrar seçilebilsin
   if (!file) return;
   try {
-    hideAvatarError();
+    showAvatarError('');
     const dataUrl = await _resizeAvatarFile(file);
     _prfSelectedAvatar = dataUrl;
     renderAvatarPreview();
@@ -305,169 +248,83 @@ async function onAvatarFileSelected(event) {
 
 function removeProfileAvatar() {
   _prfSelectedAvatar = '★';
-  hideAvatarError();
+  showAvatarError('');
   renderAvatarPreview();
 }
 
 function saveProfileEdit() {
-  const name = document.getElementById('prf-edit-name').value;
   try {
-    setProfile({ name, avatar: _prfSelectedAvatar });
+    setProfile({ name: $('prf-edit-name').value, avatar: _prfSelectedAvatar });
   } catch (err) {
-    showAvatarError('Kaydedilemedi — depolama dolu olabilir');
+    showAvatarError('Kaydedilemedi, depolama dolu olabilir');
     return;
   }
   closeProfileEdit();
   refreshProfileHero();
 }
 
-/* Escape ile kapat + canlı sayaç */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    const m = document.getElementById('prf-edit-modal');
-    if (m && m.classList.contains('show')) closeProfileEdit();
+  if (!$('prf-edit-modal').classList.contains('show')) return;
+  if (e.key === 'Escape') closeProfileEdit();
+  if (e.key === 'Enter' && e.target.id === 'prf-edit-name') {
+    e.preventDefault();   // odak düğmeye geçince Enter pencereyi yeniden açmasın
+    saveProfileEdit();
   }
 });
-document.addEventListener('input', e => {
-  if (e.target && e.target.id === 'prf-edit-name') {
-    const c = document.getElementById('prf-name-counter');
-    if (c) c.textContent = e.target.value.length;
-  }
-});
+
+/* ── Unvan yalnızca görünümdür: zafer sayısından çıkar ── */
+const RANKS = [
+  { min: 0,   name: 'Çırak' },
+  { min: 10,  name: 'Kalfa' },
+  { min: 50,  name: 'Usta' },
+  { min: 200, name: 'Büyük Usta' },
+];
 
 window.addEventListener('DOMContentLoaded', () => {
   const s        = getStats();
   const records  = getRecords();
   const unlocked = getUnlockedIds();
+  const wins     = s.totalWins;
 
-  /* ─── 0. PROFİL (avatar + ad) ─── */
   refreshProfileHero();
+  $('prf-hero-sub').textContent = s.lastPlayDate ? `Son oyun ${humanDate(s.lastPlayDate)}` : 'Henüz oyun yok, ilk rafını diz!';
+  const streak = getCurrentStreak(s);
+  $('prf-hero-streak').hidden = !streak;
+  $('prf-hero-streak').firstChild.textContent = streak;
 
-  /* ─── 1. UNVAN (yalnızca görünüm: galibiyet sayısından türetilir) ─── */
-  const wins  = s.totalWins;
-  const RANKS = [
-    { min: 0,   name: 'Çırak',      p: 7  },
-    { min: 10,  name: 'Kalfa',      p: 3  },
-    { min: 50,  name: 'Usta',       p: 11 },
-    { min: 200, name: 'Büyük Usta', p: 2  },
-  ];
-  let ri = 0;
-  RANKS.forEach((r, i) => { if (wins >= r.min) ri = i; });
+  /* Unvan: on blok, sonraki unvana ne kadar yol alındığını gösterir */
+  const ri   = RANKS.findLastIndex(r => wins >= r.min);
   const rank = RANKS[ri], next = RANKS[ri + 1];
-  document.getElementById('prf-rank').innerHTML =
-    `<span class="num-chip" data-p="${rank.p}">${ri + 1}</span>${rank.name}`;
-  const rb = document.getElementById('prf-rankbar');
-  if (next) {
-    const span = next.min - rank.min;
-    const got  = wins - rank.min;
-    const notches = Math.min(span, 10);
-    const filled  = Math.floor(got / span * notches);
-    rb.innerHTML = `
-      <div class="prf-rankbar-notches" style="--n:${notches}">${
-        Array.from({ length: notches }, (_, i) => `<i class="${i < filled ? 'on' : ''}"></i>`).join('')
-      }</div>
-      <div class="prf-rankbar-text"><b>${next.name}</b> unvanına <b>${next.min - wins}</b> zafer kaldı</div>`;
-  } else {
-    rb.innerHTML = '<div class="prf-rankbar-text"><b>En yüksek unvan</b> · atölyenin ustası sensin</div>';
-  }
+  $('prf-rank').textContent = rank.name;
+  $('prf-rank-next').textContent = next ? `${next.name} için ${next.min - wins} zafer` : 'En yüksek unvan';
+  $('prf-rankbar').innerHTML = onBlok(next ? Math.floor((wins - rank.min) / (next.min - rank.min) * 10) / 10 : 1);
 
-  const pct      = getWinRate(s);
-  const avgMoves = wins > 0 ? Math.round(s.totalMoves / wins).toString() : '—';
+  /* Son kazanılan altı madalya; eksik kalırsa sıradaki hedefler */
+  const son  = [...unlocked].filter(id => ACH_YERI[id]).slice(-6).reverse();
+  const acik = ACHIEVEMENTS.map(a => a.id).filter(id => !unlocked.has(id));
+  $('prf-ach-chips').innerHTML = [...son, ...acik].slice(0, 6).map(id =>
+    `<span class="madalya${unlocked.has(id) ? ' var' : ''}">${madalyaIci(id, true)}</span>`).join('');
+  $('prf-ach-meta').textContent = `${unlocked.size} / ${ACHIEVEMENTS.length}`;
 
-  const sub = document.getElementById('prf-hero-sub');
-  sub.innerHTML = s.totalGames === 0
-    ? 'Henüz oyun yok — ilk rafını diz!'
-    : `Son oyun · <b>${humanDate(s.lastPlayDate)}</b>`;
-
-  const streakEl = document.getElementById('prf-hero-streak');
-  const curStreak = getCurrentStreak(s);
-  if (curStreak >= 1) {
-    streakEl.innerHTML = `
-      <span class="prf-flame">${rafxIcon('streak')}</span>
-      <span class="prf-streak-num">${curStreak}</span>
-      <span class="prf-streak-lbl">gün seri</span>`;
-  } else {
-    streakEl.style.display = 'none';
-  }
-
-  /* ─── 2. SAYI BLOKLARI ─── */
-  const blocks = [
-    { p: 5,  icon: 'play',   val: s.totalGames,                 lbl: 'Oyun' },
-    { p: 7,  icon: 'medal',  val: wins,                         lbl: 'Zafer' },
-    { p: 3,  icon: 'target', val: pct + '<small>%</small>',     lbl: 'Kazanma' },
-    { p: 13, icon: 'timer',  val: shortTime(s.allTime), lbl: 'Toplam süre' },
-    { p: 17, icon: 'moves',  val: avgMoves,                     lbl: 'Ort. hamle' },
-    { p: 2,  icon: 'streak', val: s.bestStreak || 0,            lbl: 'En uzun seri' },
-  ];
-  document.getElementById('prf-hero-stats').innerHTML = blocks.map(b => `
-    <div class="prf-block" data-p="${b.p}">
-      <span class="prf-block-ico">${rafxIcon(b.icon)}</span>
-      <span class="prf-block-val">${b.val}</span>
-      <span class="prf-block-lbl">${b.lbl}</span>
-    </div>`).join('');
-
-  /* ─── 3. REKORLAR (raf görünümü) ─── */
-  const DIFF = {
-    easy:   { name: 'Kolay', p: 7, primes: [2, 3, 5] },
-    medium: { name: 'Orta',  p: 3, primes: [3, 7, 11] },
-    hard:   { name: 'Zor',   p: 2, primes: [11, 13, 19] },
-  };
-  document.getElementById('prf-diff-rows').innerHTML = ['easy', 'medium', 'hard'].map(k => {
-    const d = s.byDiff[k] || { games: 0, wins: 0 };
+  /* Zorluk rekorları */
+  $('prf-records').innerHTML = [['easy', 'Kolay'], ['medium', 'Orta'], ['hard', 'Zor']].map(([k, ad]) => {
     const r = records[k];
-    const has  = r && r.bestTime;
-    const rate = d.games > 0 ? Math.round(d.wins / d.games * 100) : 0;
-    return `
-      <div class="prf-shelf" data-diff="${k}">
-        <div class="prf-shelf-head">
-          <span class="prf-shelf-name">${DIFF[k].name}</span>
-          <span class="prf-shelf-chips" aria-hidden="true">${DIFF[k].primes.map(n => `<span class="num-chip" data-p="${n}">${n}</span>`).join('')}</span>
-        </div>
-        <div class="prf-shelf-plate">
-          ${has
-            ? `<b>${formatTime(r.bestTime)}</b><span>${r.bestMoves} hamle</span>`
-            : `<b>—</b><span>rekor yok</span>`}
-        </div>
-        <div class="prf-shelf-foot">
-          <div class="prf-shelf-bar"><i style="width:${rate}%"></i></div>
-          <span>${d.wins}/${d.games} · %${rate}</span>
-        </div>
-      </div>`;
+    return `<span class="rekor tonlu ${k}"><span>${ad}</span><b>${r && r.bestTime ? formatTime(r.bestTime) : '—'}</b><span>${r && r.bestMoves ? r.bestMoves + ' hamle' : 'rekor yok'}</span></span>`;
   }).join('');
+  $('prf-totals').textContent = `${s.totalGames} oyun · ${wins} zafer`;
 
-  /* ─── 4. MODLAR ─── */
-  const advStars = typeof getTotalStars === 'function' ? getTotalStars() : 0;
-  const advDone  = typeof getCompletedCount === 'function' ? getCompletedCount() : 0;
-  const modes = [
-    { p: 7,  icon: 'map',      name: 'Macera',  val: `${advDone}<small>/100</small>`, sub: `${advStars} yıldız`, href: 'map.html' },
-    { p: 17, icon: 'infinity', name: 'Sonsuz',  val: getEndlessRecord(null, s) || s.endless.best || 0, sub: 'en çok raf', href: 'index.html' },
-    { p: 11, icon: 'timer',    name: 'Süreli',  val: s.timed.wins || 0,   sub: 'zafer',      href: 'index.html' },
-    { p: 5,  icon: 'calendar', name: 'Günlük',  val: s.dailyWins || 0,    sub: 'bulmaca',    href: 'index.html' },
-  ];
-  document.getElementById('prf-modes').innerHTML = modes.map(m => `
-    <a class="prf-mode-tile" data-p="${m.p}" href="${m.href}">
-      <span class="prf-mode-ico">${rafxIcon(m.icon)}</span>
-      <span class="prf-mode-name">${m.name}</span>
-      <span class="prf-mode-val">${m.val}</span>
-      <span class="prf-mode-sub">${m.sub}</span>
-    </a>`).join('');
-
-  /* ─── 5. BAŞARIMLAR ─── */
-  const total  = ACHIEVEMENTS.length;
-  const ucount = unlocked.size;
-  const apct   = total > 0 ? (ucount / total) * 100 : 0;
-  document.getElementById('prf-ach-fill').style.width = apct + '%';
-  document.getElementById('prf-ach-meta').innerHTML = `<b>${ucount}</b> / ${total} · %${Math.round(apct)}`;
-
-  const recents = ACHIEVEMENTS.filter(a => unlocked.has(a.id)).slice(-6).reverse();
-  const list    = recents.length ? recents : ACHIEVEMENTS.filter(a => !unlocked.has(a.id)).slice(0, 6);
-  document.getElementById('prf-ach-label').textContent = recents.length ? 'Son kazanılanlar' : 'Sıradaki hedefler';
-  document.getElementById('prf-ach-chips').innerHTML = list.map(a => `
-    <a class="prf-coin${recents.length ? ' on' : ''}" href="achievements.html" title="${a.desc}">
-      <span class="prf-coin-face">${achIcon(a)}</span>
-      <span class="prf-coin-name">${a.name}</span>
-    </a>`).join('');
-
+  /* Modlar */
+  const endless = getEndlessRecord(null, s) || s.endless.best || 0;
+  $('prf-modes').innerHTML = [
+    ['Macera', `${getCompletedCount()} / 100`, 'map.html'],
+    ['Sonsuz', endless ? `en çok ${endless} raf` : 'henüz yok', 'index.html'],
+    ['Süreli', `${s.timed.wins} zafer`, 'index.html'],
+    ['Günlük', `${s.dailyWins} bulmaca`, 'index.html'],
+  ].map(([ad, not, href]) => `
+      <a class="cekmece" href="${href}">
+        <span class="etiket"><b>${ad}</b><span>${not}</span></span>
+        <svg class="kulp" aria-hidden="true"><use href="#kulp"/></svg>
+      </a>`).join('');
 });
 </script>
 
