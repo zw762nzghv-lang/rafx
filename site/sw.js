@@ -1,4 +1,4 @@
-const CACHE = 'rafx-v50';
+const CACHE = 'rafx-v51';
 // Şarkılar ayrı önbellekte: site sürümü değişince yeniden indirilmesin.
 // Şarkı dosyaları değişirse bu adı artır.
 const MUSIC_CACHE = 'rafx-music-v1';
